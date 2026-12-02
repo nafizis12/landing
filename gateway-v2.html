@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Gateway — NS PRIME</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body{ background:#0A0E13; color:#E8EEF5; font-family:system-ui,'Hind Siliguri',sans-serif; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .box{ text-align:center; max-width:360px; width:100%; }
+  .shield{ width:84px; height:84px; margin:0 auto 16px; border-radius:24px; background:linear-gradient(135deg,#10B981,#0B7A5C); display:flex; align-items:center; justify-content:center; font-size:40px; box-shadow:0 12px 34px rgba(16,185,129,.35); }
+  h1{ font-size:22px; margin-bottom:6px; }
+  .bn{ color:#93A4B8; font-size:15px; margin-bottom:20px; }
+  .ring{ width:64px; height:64px; margin:0 auto 18px; border-radius:50%; border:6px solid #1E2A3A; border-top-color:#F5C842; animation:spin 0.9s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  .avatars{ display:flex; align-items:center; justify-content:center; gap:0; margin-bottom:8px; }
+  .avatars img{ width:34px; height:34px; border-radius:50%; border:2px solid #0A0E13; margin-left:-10px; }
+  .avatars img:first-child{ margin-left:0; }
+  .joined{ color:#34D399; font-size:13px; font-weight:600; margin-bottom:20px; }
+  .badge{ display:inline-flex; align-items:center; gap:7px; background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.45); color:#34D399; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600; }
+  .foot{ margin-top:22px; color:#5B7186; font-size:12px; }
+  .bar{ height:5px; background:#1E2A3A; border-radius:99px; overflow:hidden; margin:18px 0 6px; }
+  .bar i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#10B981,#F5C842); border-radius:99px; transition:width .3s; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="shield">🛡️</div>
+  <h1>Secure Gateway</h1>
+  <div class="bn">সার্ভারে সিকিউর কানেকশন তৈরি হচ্ছে।</div>
+  <div class="avatars">
+    <img src="https://randomuser.me/api/portraits/women/12.jpg" alt="">
+    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="">
+    <img src="https://randomuser.me/api/portraits/women/45.jpg" alt="">
+    <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="">
+  </div>
+  <div class="joined">30+ জন আজ এই গেটওয়ে ব্যবহার করেছে</div>
+  <div class="ring"></div>
+  <div style="font-weight:600;">Connecting...</div>
+  <div class="bar"><i id="barFill"></i></div>
+  <div class="badge">🔒 Protection Active</div>
+  <div class="foot">Platform Secured by NS Prime</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ===== CONFIG ===== */
+var GOOGLE_URL = "https://www.google.com";
+var CLICK_LIMIT = 3;          /* per IP per 24h */
+var RESET_HOURS = 24;
+var FP_LIMIT = 6;             /* per device per day (soft layer) */
+var DEFAULT_LINKS = [
+  "https://directyp.org/4/aeea75e4b3ac9bca1b4f6474077fbae1",
+  "https://auctionr.org/4/1f0d48bd8055b44ec077e9a8aeed02c2",
+  "https://auctionr.org/4/fcd9c04d2849d21437bc2acfcbb4b5ee",
+  "https://auctionr.org/4/bbf91c0208179e5704adf93cbae1f18a",
+  "https://asiafilm.org/4/8fb07a71be1bf3f19196cd3716c38f5e",
+  "https://auctionr.org/4/46daf4dbdc3229cc7c466fb2a24b7738"
+];
+
+var started = Date.now();
+var barTimer = setInterval(function(){
+  var p = Math.min(92, (Date.now() - started) / 14);
+  document.getElementById('barFill').style.width = p + '%';
+}, 100);
+function finish(url){
+  clearInterval(barTimer);
+  document.getElementById('barFill').style.width = '100%';
+  var wait = Math.max(0, 1200 - (Date.now() - started));
+  setTimeout(function(){ location.replace(url); }, wait);
+}
+
+/* bot check — webdriver + bad user-agents */
+if (navigator.webdriver) { location.replace(GOOGLE_URL); throw new Error('bot'); }
+var UA = navigator.userAgent || '';
+if (!UA || /bot|crawl|spider|curl|wget|python|headless|phantom|scrapy|httpclient/i.test(UA)) { location.replace(GOOGLE_URL); throw new Error('ua'); }
+
+/* one-time token from the landing page — direct gateway hits are blocked */
+var SALT = 'NSPRIME_GW_2026';
+function gwHash(s){ var h = 5381; for (var i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) | 0; } return Math.abs(h).toString(36); }
+var q = new URLSearchParams(location.search);
+var tk = q.get('tk') || '';
+var tkParts = tk.split('.');
+var tkOk = false;
+if (tkParts.length === 4) {
+  var tStart = +tkParts[0], tIssue = +tkParts[1], tRef = tkParts[2], tHash = tkParts[3];
+  var raw = tStart + '.' + tIssue + '.' + tRef;
+  var nowMs = Date.now();
+  tkOk = (gwHash(raw + '.' + SALT) === tHash)      /* token is genuine */
+      && (tIssue - tStart >= 12000)               /* visitor really stayed 12s+ on the landing page */
+      && (nowMs - tIssue <= 5 * 60 * 1000)        /* token not older than 5 minutes */
+      && (tRef === (q.get('ref') || 'direct'));   /* token matches this ref */
+}
+if (!tkOk) { location.replace(GOOGLE_URL); throw new Error('token'); }
+
+/* device fingerprint soft limit (this device, today) */
+function fpHash(){
+  var s = navigator.userAgent + '|' + screen.width + 'x' + screen.height + '|' + navigator.language + '|' + (Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+  var h = 0; for (var i = 0; i < s.length; i++){ h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+  return 'fp' + Math.abs(h);
+}
+try {
+  var today = new Date().toISOString().slice(0, 10);
+  var fpKey = 'gw_' + fpHash();
+  var fpRec = JSON.parse(localStorage.getItem(fpKey) || 'null');
+  if (fpRec && fpRec.d === today && fpRec.c >= FP_LIMIT) { location.replace(GOOGLE_URL); throw new Error('fp-limit'); }
+  localStorage.setItem(fpKey, JSON.stringify({ d: today, c: (fpRec && fpRec.d === today ? fpRec.c : 0) + 1 }));
+} catch(e) { if (e && e.message === 'fp-limit') throw e; }
+
+var params = new URLSearchParams(location.search);
+var ref = params.get('ref') || 'direct';
+
+async function run(){
+  var dest = DEFAULT_LINKS[Math.floor(Math.random() * DEFAULT_LINKS.length)];
+  try {
+    var app = initializeApp({apiKey:"AIzaSyCU2RfLeclEyyxzEActtl5ks1P_NPvATOE",authDomain:"ns-prime-d7ca5.firebaseapp.com",projectId:"ns-prime-d7ca5",storageBucket:"ns-prime-d7ca5.firebasestorage.app",messagingSenderId:"172231719671",appId:"1:172231719671:web:3dafc0ace7b44fbe0071f2"});
+    var auth = getAuth(app);
+    var db = getFirestore(app);
+    var cred = await signInAnonymously(auth);
+    var uid = cred.user.uid;
+
+    /* settings: CPM + optional link list override */
+    var cpm = 0;
+    try {
+      var cfgSnap = await getDoc(doc(db, 'settings', 'config'));
+      if (cfgSnap.exists()) {
+        var cfgData = cfgSnap.data();
+        cpm = cfgData.globalCpm || 0;
+        if (Array.isArray(cfgData.adLinks) && cfgData.adLinks.length) {
+          dest = cfgData.adLinks[Math.floor(Math.random() * cfgData.adLinks.length)];
+        }
+      }
+    } catch(e) {}
+
+    /* blocklist check (fail-open if the collection is not readable) */
+    try {
+      var blSnap = await getDoc(doc(db, 'blocklist', 'ips'));
+      if (blSnap.exists() && Array.isArray(blSnap.data().list)) { window.__blList = blSnap.data().list; }
+    } catch(e) {}
+
+    /* per-ref daily cap — one marketer cannot flood clicks (fail-open) */
+    try {
+      var dayKey = new Date().toISOString().slice(0, 10);
+      var refRef = doc(db, 'ref_stats', ref + '_' + dayKey);
+      var refSnap = await getDoc(refRef);
+      var refCount = refSnap.exists() ? (refSnap.data().count || 0) : 0;
+      if (refCount >= 2000) { finish(GOOGLE_URL); return; }
+      await setDoc(refRef, { ref: ref, date: dayKey, count: refCount + 1, lastVisit: serverTimestamp() }, { merge: true });
+    } catch(e) {}
+
+    /* visit log — same as before */
+    try {
+      await setDoc(doc(db, 'users', uid), {
+        lastVisit: serverTimestamp(), ref: ref,
+        totalVisits: increment(1), lastCpm: cpm
+      }, { merge: true });
+    } catch(e) {}
+
+    /* per-IP limit — same as before, limit now 3 */
+    try {
+      var ipRes = await fetch('https://ipinfo.io/json');
+      var ipData = await ipRes.json();
+      var ip = ipData.ip;
+      if (ip) {
+        var ipRef = doc(db, 'ip_logs', ip);
+        var ipSnap = await getDoc(ipRef);
+        var now = Date.now();
+        if (window.__blList && window.__blList.indexOf(ip) !== -1) { finish(GOOGLE_URL); return; }
+        if (ipSnap.exists()) {
+          var d = ipSnap.data();
+          var last = d.lastVisit && d.lastVisit.toDate ? d.lastVisit.toDate().getTime() : 0;
+          var within = (now - last) < RESET_HOURS * 3600 * 1000;
+          if (within && (d.count || 0) >= CLICK_LIMIT) { finish(GOOGLE_URL); return; }
+          await setDoc(ipRef, {
+            ip: ip, city: ipData.city || '', region: ipData.region || '', country: ipData.country || '',
+            org: ipData.org || '', timezone: ipData.timezone || '', date: new Date().toISOString(), ref: ref,
+            count: within ? (d.count || 0) + 1 : 1, lastVisit: serverTimestamp()
+          }, { merge: true });
+        } else {
+          await setDoc(ipRef, {
+            ip: ip, city: ipData.city || '', region: ipData.region || '', country: ipData.country || '',
+            org: ipData.org || '', timezone: ipData.timezone || '', date: new Date().toISOString(), ref: ref,
+            count: 1, lastVisit: serverTimestamp()
+          });
+        }
+      }
+    } catch(e) {}
+  } catch(e) {}
+  finish(dest);
+}
+run();
+/* hard fallback — never trap a real visitor */
+setTimeout(function(){ finish(DEFAULT_LINKS[Math.floor(Math.random() * DEFAULT_LINKS.length)]); }, 5000);
+</script>
+</body>
+</html>
