@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NS PRIME — Earn Money Online Bangladesh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#0A0E13; --card:#111823; --card2:#0D1420; --line:#1E2A3A;
+    --green:#10B981; --green2:#34D399; --gold:#F5C842; --pink:#F472B6;
+    --text:#E8EEF5; --muted:#93A4B8; --bkash:#E2136E;
+  }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg); color:var(--text); font-family:'Hind Siliguri',system-ui,sans-serif; padding-bottom:86px; }
+  .en{ font-family:'Poppins',sans-serif; }
+  .wrap{ max-width:520px; margin:0 auto; padding:0 16px; }
+
+  /* scroll progress */
+  #scrollbar{ position:fixed; top:0; left:0; height:4px; background:linear-gradient(90deg,var(--green),var(--gold)); width:0%; z-index:60; transition:width .15s; }
+
+  /* top bar */
+  header{ position:sticky; top:0; z-index:50; background:rgba(10,14,19,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; padding:12px 16px; max-width:520px; margin:0 auto; }
+  .logo{ display:flex; align-items:center; gap:9px; font-weight:700; font-size:19px; }
+  .logo-badge{ background:linear-gradient(135deg,var(--green),#0B7A5C); color:#fff; border-radius:9px; padding:5px 9px; font-size:14px; }
+  .live-dot{ display:flex; align-items:center; gap:6px; color:var(--green2); font-size:13px; font-weight:600; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:var(--green); animation:pulse 1.4s infinite; }
+  @keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(16,185,129,.5);} 70%{ box-shadow:0 0 0 8px rgba(16,185,129,0);} 100%{ box-shadow:0 0 0 0 rgba(16,185,129,0);} }
+
+  /* hero */
+  .hero{ text-align:center; padding:30px 0 8px; }
+  .hero .tag{ display:inline-block; background:rgba(245,200,66,.13); color:var(--gold); border:1px solid rgba(245,200,66,.35); padding:4px 13px; border-radius:999px; font-size:13px; font-weight:600; }
+  .hero h1{ font-size:32px; line-height:1.3; margin:14px 0 8px; font-weight:700; }
+  .hero h1 .hl{ color:var(--green2); }
+  .hero p{ color:var(--muted); font-size:16px; }
+  .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:20px 0 6px; }
+  .stat{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px 6px; }
+  .stat b{ display:block; font-size:19px; color:#fff; }
+  .stat span{ font-size:12px; color:var(--muted); }
+
+  /* cards */
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin:16px 0; }
+  .card h2{ font-size:19px; margin-bottom:4px; display:flex; align-items:center; gap:8px; }
+  .card .sub{ color:var(--muted); font-size:14px; margin-bottom:12px; }
+
+  /* proof feed */
+  #proofBox{ min-height:64px; }
+  .proof{ display:flex; align-items:center; gap:12px; background:var(--card2); border:1px solid var(--line); border-radius:13px; padding:11px 13px; animation:fadeUp .5s ease; }
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
+  .avatar{ width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,var(--green),#0B7A5C); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:17px; color:#fff; flex-shrink:0; }
+  .proof .who{ font-weight:600; font-size:15px; }
+  .proof .meta{ color:var(--muted); font-size:13px; }
+  .proof .amt{ margin-left:auto; text-align:right; }
+  .proof .amt b{ color:var(--green2); font-size:16px; display:block; }
+  .proof .amt span{ font-size:11px; color:var(--muted); }
+
+  /* ad slot */
+  .adslot{ border:2px dashed #2E4258; border-radius:14px; color:#62809E; text-align:center; padding:20px 12px; margin:16px 0; font-size:13px; background:rgba(98,128,158,.05); }
+  .adslot b{ display:block; font-size:14px; color:#8FB0CC; letter-spacing:1px; }
+
+  /* calculator */
+  .calc-row{ margin:14px 0; }
+  .calc-row label{ display:flex; justify-content:space-between; font-size:15px; font-weight:600; margin-bottom:7px; }
+  .calc-row label output{ color:var(--gold); }
+  input[type=range]{ width:100%; accent-color:var(--green); height:28px; }
+  .calc-result{ background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(245,200,66,.10)); border:1px solid rgba(16,185,129,.4); border-radius:14px; text-align:center; padding:15px; margin-top:8px; }
+  .calc-result .big{ font-size:30px; font-weight:800; color:#fff; }
+  .calc-result .big span{ color:var(--green2); }
+  .calc-result small{ color:var(--muted); }
+
+  /* steps + timer */
+  .timer-wrap{ text-align:center; margin:6px 0 14px; }
+  .timer-ring{ width:104px; height:104px; margin:0 auto; position:relative; }
+  .timer-ring svg{ transform:rotate(-90deg); }
+  .timer-num{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .timer-num b{ font-size:27px; }
+  .timer-num span{ font-size:11px; color:var(--muted); }
+  .step{ display:flex; gap:12px; padding:12px; border:1px solid var(--line); border-radius:13px; margin:9px 0; background:var(--card2); opacity:.45; transition:all .4s; }
+  .step.active{ opacity:1; border-color:rgba(245,200,66,.5); }
+  .step.done{ opacity:1; border-color:rgba(16,185,129,.55); }
+  .step .n{ width:34px; height:34px; border-radius:50%; background:#22344A; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }
+  .step.done .n{ background:var(--green); color:#fff; }
+  .step.active .n{ background:var(--gold); color:#231a00; }
+  .step b{ font-size:15px; display:block; }
+  .step p{ font-size:13px; color:var(--muted); }
+  .unlock-note{ text-align:center; font-size:13px; color:var(--gold); min-height:20px; margin-top:6px; }
+
+  /* continue */
+  #continueBtn{ display:block; width:100%; border:none; border-radius:15px; padding:17px; font-size:19px; font-weight:700; font-family:inherit; cursor:not-allowed; background:#22344A; color:#7d92ab; transition:all .4s; margin-top:12px; }
+  #continueBtn.ready{ background:linear-gradient(135deg,var(--green),#0B7A5C); color:#fff; cursor:pointer; box-shadow:0 8px 26px rgba(16,185,129,.35); animation:pulse 1.6s infinite; }
+  .app-link{ display:block; text-align:center; margin-top:11px; color:var(--muted); font-size:14px; text-decoration:none; }
+  .app-link u{ color:var(--green2); }
+
+  /* guide + faq */
+  .guide p{ color:#C7D3E0; font-size:15px; line-height:1.75; margin-bottom:11px; }
+  .guide b{ color:#fff; }
+  .faq-item{ border:1px solid var(--line); border-radius:12px; margin:8px 0; background:var(--card2); overflow:hidden; }
+  .faq-q{ width:100%; background:none; border:none; color:var(--text); font-family:inherit; font-size:15px; font-weight:600; text-align:left; padding:13px 14px; cursor:pointer; display:flex; justify-content:space-between; }
+  .faq-a{ display:none; padding:0 14px 13px; color:var(--muted); font-size:14px; line-height:1.65; }
+  .faq-item.open .faq-a{ display:block; }
+
+  /* methods */
+  .methods{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .method{ background:var(--card2); border:1px solid var(--line); border-radius:13px; padding:13px; }
+  .method .ic{ font-size:22px; }
+  .method b{ display:block; margin:5px 0 2px; font-size:15px; }
+  .method p{ font-size:13px; color:var(--muted); }
+
+  /* sticky bar */
+  .sticky{ position:fixed; left:0; right:0; bottom:0; z-index:55; background:linear-gradient(90deg,#B30F5B,var(--bkash)); color:#fff; }
+  .sticky .in{ max-width:520px; margin:0 auto; display:flex; align-items:center; gap:11px; padding:11px 16px; }
+  .sticky b{ font-size:15px; }
+  .sticky span{ font-size:12px; opacity:.9; display:block; }
+  .sticky a{ margin-left:auto; background:#fff; color:#B30F5B; font-weight:700; text-decoration:none; padding:9px 15px; border-radius:10px; font-size:14px; white-space:nowrap; }
+
+  footer{ text-align:center; color:var(--muted); font-size:13px; padding:22px 0 8px; }
+</style>
+</head>
+<body>
+<div id="scrollbar"></div>
+
+<header>
+  <div class="topbar">
+    <div class="logo"><span class="logo-badge en">NS</span> NS PRIME</div>
+    <div class="live-dot"><span class="dot"></span> <span id="onlineCount">312</span> জন অনলাইন</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <span class="tag">💰 বাংলাদেশের নিজস্ব আর্নিং প্ল্যাটফর্ম</span>
+    <h1>ঘরে বসে মোবাইল দিয়েই<br><span class="hl">প্রতিদিন আয় করুন</span></h1>
+    <p>সহজ টাস্ক, স্মার্ট লিংক আর রেফারেল — পেমেন্ট সরাসরি বিকাশে</p>
+    <div class="stats">
+      <div class="stat"><b class="en" data-count="347">0</b><span>মোট মেম্বার</span></div>
+      <div class="stat"><b class="en" id="proofCount" data-count="120">0</b><span>লাইভ পেমেন্ট প্রুফ</span></div>
+      <div class="stat"><b>৳<span class="en" id="proofSum" data-count="45200">0</span></b><span>প্রুফে মোট পেমেন্ট</span></div>
+    </div>
+  </section>
+
+  <!-- LIVE PROOF -->
+  <div class="card">
+    <h2>🔴 লাইভ পেমেন্ট প্রুফ</h2>
+    <div class="sub">এইমাত্র যারা পেমেন্ট পেলেন — প্রতি কয়েক সেকেন্ডে আপডেট হয়</div>
+    <div id="proofBox"></div>
+  </div>
+
+  <!-- AD SLOT 1 -->
+  <div class="adslot"><b>AD SLOT 1</b>এখানে Adsterra Banner / Native Ad বসবে</div>
+
+  <!-- CALCULATOR -->
+  <div class="card">
+    <h2>🧮 আয় ক্যালকুলেটর</h2>
+    <div class="sub">স্লাইডার ঘুরিয়ে দেখুন আপনার সম্ভাব্য আয়</div>
+    <div class="calc-row">
+      <label>প্রতিদিন লিংকে ক্লিক <output id="clickOut">300</output></label>
+      <input type="range" id="clickRange" min="50" max="3000" step="50" value="300">
+    </div>
+    <div class="calc-row">
+      <label>রেফারেল টিম (জন) <output id="teamOut">10</output></label>
+      <input type="range" id="teamRange" min="0" max="200" step="5" value="10">
+    </div>
+    <div class="calc-result">
+      <div class="big">৳<span id="earnOut">0</span></div>
+      <small>আনুমানিক মাসিক আয় (লিংক CPM + টিম কমিশন মিলিয়ে)</small>
+    </div>
+  </div>
+
+  <!-- STEPS + TIMER -->
+  <div class="card" id="stepsCard">
+    <h2>🎯 শুরু করতে ৩টি ধাপ</h2>
+    <div class="sub">ধাপগুলো শেষ হলেই Continue বাটন খুলবে</div>
+    <div class="timer-wrap">
+      <div class="timer-ring">
+        <svg width="104" height="104">
+          <circle cx="52" cy="52" r="46" fill="none" stroke="#1E2A3A" stroke-width="8"/>
+          <circle id="ringFg" cx="52" cy="52" r="46" fill="none" stroke="#10B981" stroke-width="8" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num"><b class="en" id="timerNum">60</b><span>সেকেন্ড বাকি</span></div>
+      </div>
+    </div>
+    <div class="step" id="step1"><div class="n">১</div><div><b>এই পেজটি পুরোটা দেখুন</b><p>নিচে স্ক্রল করে গাইড আর প্রুফগুলো দেখুন</p></div></div>
+    <div class="step" id="step2"><div class="n">২</div><div><b>ক্যালকুলেটরে আয় হিসাব করুন</b><p>উপরে স্লাইডার ঘুরালেই এই ধাপ শেষ</p></div></div>
+    <div class="step" id="step3"><div class="n">৩</div><div><b>টাইমার শেষ হওয়া পর্যন্ত অপেক্ষা করুন</b><p>টাইমার শেষ হলেই Continue বাটন সক্রিয় হবে</p></div></div>
+    <div class="unlock-note" id="unlockNote">🔒 Continue খুলতে বাকি: টাইমার + স্ক্রল</div>
+    <button id="continueBtn" disabled>🔒 Continue — অপেক্ষা করুন…</button>
+    <a class="app-link" href="https://landing-omega-red.vercel.app/">আগেই একাউন্ট আছে? <u>সরাসরি অ্যাপে যান →</u></a>
+  </div>
+
+  <!-- METHODS -->
+  <div class="card">
+    <h2>💸 যেভাবে আয় করবেন</h2>
+    <div class="sub">৪টি উপায়ে প্রতিদিন আয়</div>
+    <div class="methods">
+      <div class="method"><div class="ic">✅</div><b>সহজ টাস্ক</b><p>ছোট ছোট টাস্ক শেষ করে কয়েন জমুন</p></div>
+      <div class="method"><div class="ic">🔗</div><b>স্মার্ট লিংক</b><p>নিজের লিংক শেয়ার করুন, ক্লিকেই আয়</p></div>
+      <div class="method"><div class="ic">👥</div><b>রেফারেল কমিশন</b><p>৩ লেভেল পর্যন্ত 10% / 5% / 2%</p></div>
+      <div class="method"><div class="ic">🎡</div><b>স্পিন ও লটারি</b><p>প্রতিদিন ফ্রি স্পিন, সাপ্তাহিক ভাগ্য চাকা</p></div>
+    </div>
+  </div>
+
+  <!-- AD SLOT 2 -->
+  <div class="adslot"><b>AD SLOT 2</b>এখানে Adsterra Banner / Native Ad বসবে</div>
+
+  <!-- GUIDE -->
+  <div class="card guide">
+    <h2>📖 কিভাবে শুরু করবেন — পুরো গাইড</h2>
+    <div class="sub">২ মিনিট পড়ুন, তারপর শুরু করুন</div>
+    <p><b>ধাপ ১ — ফ্রি একাউন্ট খুলুন।</b> NS PRIME এ জয়েন করা সম্পূর্ণ ফ্রি। ইমেইল দিয়ে সাইন আপ করলেই পেয়ে যাবেন ৫০ কয়েন জয়েনিং বোনাস। কোনো ইনভেস্টমেন্ট লাগবে না, কোনো হিডেন চার্জ নেই।</p>
+    <p><b>ধাপ ২ — প্রতিদিনের কাজগুলো করুন।</b> প্রতিদিন নতুন টাস্ক আসে। টাস্ক শেষ করে প্রুফ জমা দিলেই কয়েন পাবেন। পাশাপাশি ফ্রি স্পিন, কুইজ আর স্ক্র্যাচ কার্ড থেকেও প্রতিদিন বোনাস কয়েন পাওয়া যায়।</p>
+    <p><b>ধাপ ৩ — নিজের স্মার্ট লিংক শেয়ার করুন।</b> আপনার প্রোফাইলে নিজস্ব একটি লিংক তৈরি হয়। সেটি ফেসবুক, হোয়াটসঅ্যাপ বা যেকোনো জায়গায় শেয়ার করুন — প্রতিটি আসল ভিজিটরেই আপনার আয় জমবে।</p>
+    <p><b>ধাপ ৪ — টিম বানান, কমিশন পান।</b> আপনার রেফারেলে যারা জয়েন করবে, তাদের আয়ের উপর আপনি ৩ লেভেল পর্যন্ত কমিশন পাবেন — লেভেল ১ এ ১০%, লেভেল ২ এ ৫%, লেভেল ৩ এ ২%। টিম যত বড়, প্যাসিভ আয় তত বেশি।</p>
+    <p><b>ধাপ ৫ — বিকাশে পেমেন্ট নিন।</b> প্রতিদিন মাত্র ৳১০ হলেই বিকাশে উইথড্র করা যায়। ১০০ কয়েন = ১ টাকা। পেমেন্ট প্রুফগুলো উপরে লাইভ দেখতেই পাচ্ছেন।</p>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card">
+    <h2>❓ সাধারণ প্রশ্ন</h2>
+    <div class="sub">জয়েন করার আগে জেনে নিন</div>
+    <div class="faq-item"><button class="faq-q">জয়েন করতে কি টাকা লাগে? <span>+</span></button><div class="faq-a">না, সম্পূর্ণ ফ্রি। কোনো ডিপোজিট বা ইনভেস্টমেন্ট ছাড়াই শুরু করা যায়।</div></div>
+    <div class="faq-item"><button class="faq-q">পেমেন্ট কিভাবে পাবো? <span>+</span></button><div class="faq-a">বিকাশ, নগদ বা রকেটে। প্রতিদিন ৳১০ হলেই উইথড্র করা যায়, আর মাসের ৬ ও ২০ তারিখে পুরো ব্যালেন্স তোলা যায়।</div></div>
+    <div class="faq-item"><button class="faq-q">দিনে কত আয় করা সম্ভব? <span>+</span></button><div class="faq-a">এটা নির্ভর করে আপনার কাজ আর টিমের উপর। কেউ টাস্ক করে, কেউ লিংক শেয়ার করে, কেউ টিম বানিয়ে বেশি আয় করে। কোনো নির্দিষ্ট আয়ের গ্যারান্টি নেই — যত কাজ, তত আয়।</div></div>
+    <div class="faq-item"><button class="faq-q">আগের অভিজ্ঞতা লাগবে? <span>+</span></button><div class="faq-a">না। মোবাইল চালাতে পারলেই হবে। অ্যাপের ভিতরে ধাপে ধাপে গাইড দেওয়া আছে।</div></div>
+  </div>
+
+  <!-- AD SLOT 3 -->
+  <div class="adslot"><b>AD SLOT 3</b>এখানে Adsterra Banner / Native Ad বসবে</div>
+
+  <footer>NS PRIME © 2026 — Earn Money Online Bangladesh<br>সম্পূর্ণ ফ্রি • কোনো ইনভেস্টমেন্ট নেই</footer>
+</div>
+
+<!-- STICKY BAR -->
+<div class="sticky">
+  <div class="in">
+    <div><b>💸 প্রতিদিন ৳১০ বিকাশ পেমেন্ট!</b><span>আজই ফ্রি জয়েন করুন</span></div>
+    <a href="https://landing-omega-red.vercel.app/">Join Free</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var ref = params.get('ref') || 'direct';
+  var type = params.get('type') || 'general';
+
+  /* animated counters */
+  function animCount(el){
+    var target = +el.getAttribute('data-count'), cur = 0, step = Math.max(1, Math.floor(target/60));
+    var t = setInterval(function(){ cur += step; if(cur >= target){ cur = target; clearInterval(t); } el.textContent = cur.toLocaleString('en-IN'); }, 30);
+  }
+  document.querySelectorAll('[data-count]').forEach(animCount);
+
+  /* online count wiggle */
+  var online = 312;
+  setInterval(function(){ online = Math.max(240, Math.min(480, online + Math.floor(Math.random()*21)-10)); document.getElementById('onlineCount').textContent = online; }, 4000);
+
+  /* live proof feed — Firestore proof_feed (public read), fallback demo data */
+  var proofs = [
+    ['রহিম','ঢাকা',500,'বিকাশ'],['করিম','চট্টগ্রাম',250,'বিকাশ'],['সাকিব','খুলনা',1000,'নগদ'],
+    ['তানভীর','রাজশাহী',300,'বিকাশ'],['মেহেদী','বরিশাল',750,'বিকাশ'],['আরিফ','সিলেট',150,'রকেট'],
+    ['শাহিন','ময়মনসিংহ',450,'বিকাশ'],['রাকিব','কুমিল্লা',600,'বিকাশ'],['নাঈম','নারায়ণগঞ্জ',200,'নগদ'],
+    ['ফাহিম','গাজীপুর',850,'বিকাশ']
+  ];
+  var pi = 0;
+  function showProof(){
+    var p = proofs[pi % proofs.length]; pi++;
+    var mins = Math.floor(Math.random()*9)+1;
+    document.getElementById('proofBox').innerHTML =
+      '<div class="proof"><div class="avatar">'+p[0].charAt(0)+'</div>' +
+      '<div><div class="who">'+p[0]+' ('+p[1]+')</div><div class="meta">'+mins+' মিনিট আগে \u2022 '+p[3]+'</div></div>' +
+      '<div class="amt"><b>+\u09F3'+p[2]+'</b><span>Withdraw \u09B8\u09AB\u09B2 \u2705</span></div></div>';
+  }
+  showProof(); setInterval(showProof, 5000);
+  (function loadRealProofs(){
+    function fv(f){ if(!f) return null; return f.stringValue ?? (f.integerValue ? +f.integerValue : (f.doubleValue ?? null)); }
+    fetch('https://firestore.googleapis.com/v1/projects/ns-prime-d7ca5/databases/(default)/documents/proof_feed?pageSize=15&key=AIzaSyCU2RfLeclEyyxzEActtl5ks1P_NPvATOE')
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j.documents || !j.documents.length) return;
+        var real = [];
+        j.documents.forEach(function(d){
+          var f = d.fields || {};
+          var name = fv(f.name) || fv(f.userName) || fv(f.displayName);
+          var amt = fv(f.amount) || fv(f.taka) || fv(f.withdrawAmount);
+          var dist = fv(f.district) || fv(f.zilla) || 'বাংলাদেশ';
+          var method = fv(f.method) || 'বিকাশ';
+          if(name && amt) real.push([String(name), String(dist), Math.round(+amt), String(method)]);
+        });
+        if(real.length){
+          proofs = real; pi = 0; showProof();
+          var sum = real.reduce(function(s,p){ return s + p[2]; }, 0);
+          var pc = document.getElementById('proofCount'), ps = document.getElementById('proofSum');
+          if(pc) pc.setAttribute('data-count', real.length * 9);
+          if(ps) ps.setAttribute('data-count', sum * 9);
+          document.querySelectorAll('[data-count]').forEach(animCount);
+        }
+      })
+      .catch(function(){});
+  })();
+
+  /* calculator */
+  var CPM = 120; /* ৳ per 1000 clicks — settings/config theke asbe live version e */
+  var calcUsed = false;
+  function calc(){
+    var clicks = +document.getElementById('clickRange').value;
+    var team = +document.getElementById('teamRange').value;
+    document.getElementById('clickOut').textContent = clicks;
+    document.getElementById('teamOut').textContent = team;
+    var linkMonthly = clicks * 30 / 1000 * CPM;
+    var teamMonthly = team * 40 * 0.10; /* proti member mashe avg ৳40 earn dhorle L1 10% */
+    document.getElementById('earnOut').textContent = Math.round(linkMonthly + teamMonthly).toLocaleString('en-IN');
+    if(!calcUsed){ calcUsed = true; markStep(2); }
+  }
+  document.getElementById('clickRange').addEventListener('input', calc);
+  document.getElementById('teamRange').addEventListener('input', calc);
+  calc();
+
+  /* steps + timer + scroll unlock */
+  var WAIT = 60; /* demo timer — live version e admin panel theke change kora jabe */
+  var timeLeft = WAIT, timerDone = false, scrollDone = false, stepState = {1:false, 2:false, 3:false};
+  var CIRC = 289;
+  function markStep(n){
+    if(stepState[n]) return; stepState[n] = true;
+    var el = document.getElementById('step'+n);
+    el.classList.remove('active'); el.classList.add('done');
+    el.querySelector('.n').textContent = '✓';
+    var next = document.getElementById('step'+(n+1));
+    if(next) next.classList.add('active');
+    checkUnlock();
+  }
+  document.getElementById('step1').classList.add('active');
+  function onScroll(){
+    var h = document.documentElement;
+    var pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    document.getElementById('scrollbar').style.width = pct + '%';
+    if(pct >= 70 && !scrollDone){ scrollDone = true; markStep(1); }
+  }
+  window.addEventListener('scroll', onScroll); onScroll();
+
+  var ring = document.getElementById('ringFg'), num = document.getElementById('timerNum');
+  var iv = setInterval(function(){
+    timeLeft--;
+    num.textContent = Math.max(0, timeLeft);
+    ring.style.strokeDashoffset = CIRC * (1 - timeLeft/WAIT);
+    if(timeLeft <= 0){ clearInterval(iv); timerDone = true; markStep(3); }
+  }, 1000);
+
+  function checkUnlock(){
+    var btn = document.getElementById('continueBtn'), note = document.getElementById('unlockNote');
+    var missing = [];
+    if(!timerDone) missing.push('টাইমার');
+    if(!scrollDone) missing.push('স্ক্রল');
+    if(!stepState[2]) missing.push('ক্যালকুলেটর');
+    if(missing.length === 0){
+      btn.disabled = false; btn.classList.add('ready');
+      btn.textContent = '✅ Continue — এগিয়ে যান';
+      note.textContent = '🎉 সব ধাপ শেষ! এখন Continue করুন';
+    } else {
+      note.textContent = '🔒 Continue খুলতে বাকি: ' + missing.join(' + ');
+    }
+  }
+  setInterval(checkUnlock, 800);
+
+  document.getElementById('continueBtn').addEventListener('click', function(){
+    if(this.disabled) return;
+    location.href = 'https://landing-omega-red.vercel.app/gateway.html?ref=' + encodeURIComponent(ref) + '&type=' + encodeURIComponent(type);
+  });
+
+  /* faq */
+  document.querySelectorAll('.faq-q').forEach(function(b){
+    b.addEventListener('click', function(){ b.parentElement.classList.toggle('open'); });
+  });
+})();
+</script>
+</body>
+</html>
