@@ -411,7 +411,7 @@
   /* ---------- 1. SNAKE ---------- */
   INITS.snake = function(){
     var cv = document.getElementById('cv-snake'), ctx = cv.getContext('2d');
-    var N = 15, S = 22, snake, dir, nextDir, food, score, timer = null, alive = false;
+    var N = 15, S = 22, snake, dir, nextDir, food, score, timer = null, alive = false, started = false;
     function place(){
       do { food = { x:(Math.random()*N)|0, y:(Math.random()*N)|0 }; }
       while(snake.some(function(s){ return s.x===food.x && s.y===food.y; }));
@@ -424,12 +424,12 @@
         ctx.fillStyle = i===0 ? '#34D399' : '#10B981';
         ctx.fillRect(s.x*S+1.5, s.y*S+1.5, S-3, S-3);
       });
-      if(!alive){
+      if(!alive || !started){
         ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(0,0,330,330);
         ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('গেম ওভার!', 165, 158);
+        ctx.fillText(started ? 'গেম ওভার!' : '▶ শুরু করতে ট্যাপ করো', 165, 158);
         ctx.font = '16px sans-serif'; ctx.fillStyle = '#F5C842';
-        ctx.fillText('স্কোর: ' + score, 165, 186);
+        ctx.fillText(started ? ('স্কোর: ' + score) : 'সোয়াইপ বা বাটন চাপো', 165, 186);
       }
     }
     function tick(){
@@ -446,13 +446,19 @@
       draw();
     }
     function setDir(x,y){
+      start();
       if(snake.length > 1 && nextDir.x === -x && nextDir.y === -y) return;
       nextDir = {x:x, y:y};
     }
+    function start(){
+      if(started || !alive) return;
+      started = true; draw();
+      clearInterval(timer); timer = setInterval(tick, 155);
+    }
     function reset(){
       snake = [{x:7,y:7},{x:6,y:7},{x:5,y:7}]; dir = {x:1,y:0}; nextDir = {x:1,y:0};
-      score = 0; alive = true; reportScore(0); setMsg('g-snake',''); place(); draw();
-      clearInterval(timer); timer = setInterval(tick, 155);
+      score = 0; alive = true; started = false; reportScore(0); setMsg('g-snake',''); place(); draw();
+      clearInterval(timer);
     }
     document.querySelectorAll('#g-snake [data-dir]').forEach(function(b){
       b.addEventListener('click', function(){ var d = b.getAttribute('data-dir').split(','); setDir(+d[0], +d[1]); });
@@ -468,7 +474,8 @@
       if(e.key==='ArrowUp') setDir(0,-1); else if(e.key==='ArrowDown') setDir(0,1);
       else if(e.key==='ArrowLeft') setDir(-1,0); else if(e.key==='ArrowRight') setDir(1,0);
     });
-    bindRestart('g-snake', reset);
+    cv.addEventListener('click', start);
+    bindRestart('g-snake', function(){ reset(); start(); });
     reset();
   };
 
