@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NS PRIME — গেম জোন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --bg:#0A0E13; --card:#111823; --card2:#0D1420; --line:#1E2A3A;
+    --green:#10B981; --green2:#34D399; --gold:#F5C842; --pink:#F472B6;
+    --text:#E8EEF5; --muted:#93A4B8; --red:#EF4444;
+  }
+  body{ background:var(--bg); color:var(--text); font-family:'Hind Siliguri',system-ui,sans-serif; padding-bottom:118px; }
+  header{ position:sticky; top:0; z-index:50; background:rgba(10,14,19,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; padding:11px 16px; max-width:520px; margin:0 auto; }
+  .logo{ display:flex; align-items:center; gap:9px; font-weight:700; font-size:18px; }
+  .logo-badge{ background:linear-gradient(135deg,var(--green),#0B7A5C); color:#fff; border-radius:9px; padding:5px 9px; font-size:13px; }
+  .scorebox{ background:var(--card); border:1px solid rgba(245,200,66,.45); border-radius:11px; padding:6px 13px; font-size:14px; }
+  .scorebox b{ color:var(--gold); font-size:17px; }
+  .wrap{ max-width:520px; margin:0 auto; padding:0 14px; }
+  h1.gtitle{ font-size:24px; text-align:center; margin:18px 0 4px; }
+  .gsub{ text-align:center; color:var(--muted); font-size:14px; margin-bottom:10px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin:16px 0; }
+  .card h2{ font-size:17px; margin-bottom:10px; }
+
+  /* menu */
+  #menuBox{ display:none; }
+  .menu-grid{ display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+  .menu-item{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 10px; text-align:center; text-decoration:none; color:var(--text); transition:all .2s; }
+  .menu-item:active{ transform:scale(.97); border-color:var(--gold); }
+  .menu-item .ic{ font-size:38px; display:block; margin-bottom:6px; }
+  .menu-item b{ font-size:16px; display:block; }
+  .menu-item span{ font-size:12px; color:var(--muted); }
+
+  /* game sections */
+  .game{ display:none; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px; margin:14px 0; }
+  .game.on{ display:block; }
+  .gbar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; font-size:15px; }
+  .gbar [data-score]{ color:var(--gold); font-size:18px; }
+  .gbar [data-extra]{ color:var(--muted); font-size:13px; }
+  .gbtn{ margin-left:auto; background:#22344A; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  .gbtn.gold{ background:linear-gradient(135deg,var(--gold),#D9A41F); color:#231a00; border:none; margin-left:0; }
+  .gbtn:active{ transform:scale(.96); }
+  .ghint{ text-align:center; color:var(--muted); font-size:13px; margin-top:10px; line-height:1.5; }
+  .gmsg{ text-align:center; font-size:16px; font-weight:700; color:var(--gold); min-height:24px; margin-top:8px; }
+  canvas.gamecv{ display:block; margin:0 auto; background:var(--card2); border:1px solid var(--line); border-radius:14px; touch-action:none; max-width:100%; height:auto; }
+  .dpad{ display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:12px; }
+  .dpad .row{ display:flex; gap:64px; }
+  .dpad button{ width:56px; height:48px; font-size:20px; background:#22344A; color:#fff; border:1px solid var(--line); border-radius:12px; cursor:pointer; }
+  .dpad button:active{ background:var(--green); }
+
+  .board2048{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; background:var(--card2); border:1px solid var(--line); border-radius:14px; padding:8px; touch-action:none; }
+  .board2048 .tile{ aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700; border-radius:10px; background:#1B2940; color:#E8EEF5; }
+  .board2048 .t2{ background:#274263; } .board2048 .t4{ background:#2F5D50; }
+  .board2048 .t8{ background:#B7791F; color:#fff; } .board2048 .t16{ background:#C2410C; color:#fff; }
+  .board2048 .t32{ background:#DC2626; color:#fff; } .board2048 .t64{ background:#9333EA; color:#fff; }
+  .board2048 .t128{ background:#0E7490; color:#fff; font-size:20px; } .board2048 .t256{ background:#15803D; color:#fff; font-size:20px; }
+  .board2048 .t512{ background:#A21CAF; color:#fff; font-size:20px; } .board2048 .t1024{ background:#B45309; color:#fff; font-size:17px; }
+  .board2048 .t2048{ background:var(--gold); color:#231a00; font-size:17px; }
+
+  .memgrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .memgrid button{ aspect-ratio:1; font-size:30px; background:#22344A; border:1px solid var(--line); border-radius:12px; cursor:pointer; color:var(--text); }
+  .memgrid button.open{ background:var(--card2); }
+  .memgrid button.done{ background:rgba(16,185,129,.18); border-color:var(--green); }
+
+  .reactbox{ height:250px; border-radius:14px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:20px; font-weight:700; padding:16px; cursor:pointer; background:#22344A; border:1px solid var(--line); user-select:none; touch-action:manipulation; white-space:pre-line; line-height:1.5; }
+  .reactbox.wait{ background:#7F1D1D; } .reactbox.go{ background:#15803D; }
+
+  .tttgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:300px; margin:0 auto; }
+  .tttgrid button{ aspect-ratio:1; font-size:40px; font-weight:700; background:var(--card2); border:1px solid var(--line); border-radius:12px; color:var(--text); cursor:pointer; }
+  .tttgrid button.win{ background:rgba(16,185,129,.25); border-color:var(--green); }
+
+  .bubgrid{ display:grid; grid-template-columns:repeat(9,1fr); gap:4px; touch-action:manipulation; }
+  .bubgrid button{ aspect-ratio:1; border-radius:50%; border:2px solid rgba(255,255,255,.18); cursor:pointer; padding:0; }
+
+  /* strip */
+  .strip{ display:flex; gap:9px; overflow-x:auto; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
+  .strip a{ flex:0 0 auto; background:var(--card2); border:1px solid var(--line); color:var(--text); text-decoration:none; border-radius:999px; padding:9px 15px; font-size:14px; font-weight:600; }
+  .strip a:active{ border-color:var(--gold); }
+
+  /* continue bar */
+  .contbar{ position:fixed; left:0; right:0; bottom:0; z-index:55; background:rgba(10,14,19,.97); border-top:1px solid var(--line); padding:12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .contbar .in{ max-width:520px; margin:0 auto; }
+  #continueBtn{ display:block; width:100%; border:none; border-radius:14px; padding:15px; font-size:18px; font-weight:700; font-family:inherit; cursor:not-allowed; background:#22344A; color:#7d92ab; transition:all .3s; }
+  #continueBtn.ready{ background:linear-gradient(135deg,var(--green),#0B7A5C); color:#fff; cursor:pointer; box-shadow:0 8px 24px rgba(16,185,129,.35); }
+  #contNote{ text-align:center; font-size:12px; color:var(--muted); margin-top:7px; }
+  #toast{ position:fixed; left:50%; bottom:120px; transform:translateX(-50%) translateY(20px); background:#1B2940; color:#fff; border:1px solid var(--gold); padding:11px 18px; border-radius:12px; font-size:14px; font-weight:600; opacity:0; pointer-events:none; transition:all .3s; z-index:99; white-space:nowrap; }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  footer{ text-align:center; color:var(--muted); font-size:12px; padding:16px 0 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="logo"><span class="logo-badge">NS</span> NS PRIME গেম জোন</div>
+    <div class="scorebox">🏆 স্কোর: <b id="scoreVal">0</b></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1 class="gtitle" id="gameTitle">🎮 গেম জোন</h1>
+  <p class="gsub" id="gameSub">পছন্দের গেম খেলো, স্কোর বানাও, বন্ধুদের চ্যালেঞ্জ করো!</p>
+
+  <!-- MENU (shown when no/unknown type) -->
+  <div id="menuBox">
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+
+  <!-- SNAKE -->
+  <section class="game" id="g-snake">
+    <div class="gbar"><span>স্কোর: <b data-score>0</b></span><span data-extra></span>
+      <button class="gbtn" data-restart>🔄 আবার খেলো</button>
+      <button class="gbtn gold" data-share>🏆 স্কোর শেয়ার</button></div>
+    <canvas class="gamecv" id="cv-snake" width="330" height="330"></canvas>
+    <div class="dpad">
+      <button data-dir="0,-1">⬆️</button>
+      <div class="row"><button data-dir="-1,0">⬅️</button><button data-dir="1,0">➡️</button></div>
+      <button data-dir="0,1">⬇️</button>
+    </div>
+    <p class="ghint">সোয়াইপ করো বা বাটন চাপো — লাল খাবার খেলে সাপ বড় হবে। দেয়ালে বা নিজের গায়ে লাগলেই শেষ!</p>
+    <div class="gmsg" data-msg></div>
+  </section>
+
+  <!-- 2048 -->
+  <section class="game" id="g-g2048">
+    <div class="gbar"><span>স্কোর: <b data-score>0</b></span><span data-extra></span>
+      <button class="gbtn" data-restart>🔄 আবার খেলো</button>
+      <button class="gbtn gold" data-share>🏆 স্কোর শেয়ার</button></div>
+    <div class="board2048" id="board2048"></div>
+    <div class="dpad">
+      <button data-mv="0,-1">⬆️</button>
+      <div class="row"><button data-mv="-1,0">⬅️</button><button data-mv="1,0">➡️</button></div>
+      <button data-mv="0,1">⬇️</button>
+    </div>
+    <p class="ghint">সোয়াইপ করে একই সংখ্যা মেলাও — 2+2=4, 4+4=8… 2048 বানাতে পারো?</p>
+    <div class="gmsg" data-msg></div>
+  </section>
+
+  <!-- FLAPPY -->
+  <section class="game" id="g-flappy">
+    <div class="gbar"><span>স্কোর: <b data-score>0</b></span><span data-extra></span>
+      <button class="gbtn" data-restart>🔄 আবার খেলো</button>
+      <button class="gbtn gold" data-share>🏆 স্কোর শেয়ার</button></div>
+    <canvas class="gamecv" id="cv-flappy" width="330" height="440"></canvas>
+    <p class="ghint">স্ক্রিনে ট্যাপ করলেই পাখি উড়বে — পাইপের ফাঁক দিয়ে যাও, কোথাও লাগলেই শেষ!</p>
+    <div class="gmsg" data-msg></div>
+  </section>
+
+  <!-- MEMORY -->
+  <section class="game" id="g-memory">
+    <div class="gbar"><span>স্কোর: <b data-score>0</b></span><span data-extra></span>
+      <button class="gbtn" data-restart>🔄 আবার খেলো</button>
+      <button class="gbtn gold" data-share>🏆 স্কোর শেয়ার</button></div>
+    <div class="memgrid" id="memGrid"></div>
+    <p class="ghint">কার্ড উল্টিয়ে জোড়া মেলাও — ৬টি জোড়াই খুঁজে বের করো যত কম চালে পারো!</p>
+    <div class="gmsg" data-msg></div>
+  </section>
+
+  <!-- REACTION -->
+  <section class="game" id="g-reaction">
+    <div class="gbar"><span>সেরা: <b data-score>—</b></span><span data-extra></span>
+      <button class="gbtn" data-restart>🔄 আবার খেলো</button>
+      <button class="gbtn gold" data-share>🏆 স্কোর শেয়ার</button></div>
+    <div class="reactbox" id="reactBox">▶️ শুরু করতে ট্যাপ করো</div>
+    <p class="ghint">লাল হলে অপেক্ষা করো… সবুজ হলেই সাথে সাথে ট্যাপ! ৩ রাউন্ডে তোমার সেরা টাইমই স্কোর।</p>
+    <div class="gmsg" data-msg></div>
+  </section>
+
+  <!-- FRUIT -->
+  <section class="game" id="g-fruit">
+    <div class="gbar"><span>স্কোর: <b data-score>0</b></span><span data-extra></span>
+      <button class="gbtn" data-restart>🔄 আবার খেলো</button>
+      <button class="gbtn gold" data-share>🏆 স্কোর শেয়ার</button></div>
+    <canvas class="gamecv" id="cv-fruit" width="330" height="420"></canvas>
+    <p class="ghint">আঙুল টেনে ফল কাটো 🍉 — কিন্তু বোমা 💣 কাটলেই লাইফ যাবে! মোট ৩টি লাইফ।</p>
+    <div class="gmsg" data-msg></div>
+  </section>
+
+  <!-- TIC TAC TOE -->
+  <section class="game" id="g-tictactoe">
+    <div class="gbar"><span>জয়: <b data-score>0</b></span><span data-extra></span>
+      <button class="gbtn" data-restart>🔄 নতুন খেলা</button>
+      <button class="gbtn gold" data-share>🏆 স্কোর শেয়ার</button></div>
+    <div class="tttgrid" id="tttGrid"></div>
+    <p class="ghint">তুমি ❌, কম্পিউটার ⭕ — পরপর ৩টি মেলালেই জয়!</p>
+    <div class="gmsg" data-msg></div>
+  </section>
+
+  <!-- BUBBLE -->
+  <section class="game" id="g-bubble">
+    <div class="gbar"><span>স্কোর: <b data-score>0</b></span><span data-extra></span>
+      <button class="gbtn" data-restart>🔄 আবার খেলো</button>
+      <button class="gbtn gold" data-share>🏆 স্কোর শেয়ার</button></div>
+    <div class="bubgrid" id="bubGrid"></div>
+    <p class="ghint">একই রঙের পাশাপাশি বাবলের গ্রুপে ট্যাপ করো — বড় গ্রুপ মানেই বেশি পয়েন্ট! সময় মাত্র ৬০ সেকেন্ড।</p>
+    <div class="gmsg" data-msg></div>
+  </section>
+
+  <!-- BRICK -->
+  <section class="game" id="g-brick">
+    <div class="gbar"><span>স্কোর: <b data-score>0</b></span><span data-extra></span>
+      <button class="gbtn" data-restart>🔄 আবার খেলো</button>
+      <button class="gbtn gold" data-share>🏆 স্কোর শেয়ার</button></div>
+    <canvas class="gamecv" id="cv-brick" width="330" height="420"></canvas>
+    <p class="ghint">আঙুল টেনে প্যাডেল নাড়াও — বল দিয়ে সব ইট ভাঙো! বল পড়ে গেলে লাইফ যাবে (মোট ৩টি)।</p>
+    <div class="gmsg" data-msg></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="game" id="g-quiz">
+    <div class="gbar"><span>স্কোর: <b data-score>0</b></span><span data-extra></span>
+      <button class="gbtn" data-restart>🔄 আবার খেলো</button>
+      <button class="gbtn gold" data-share>🏆 স্কোর শেয়ার</button></div>
+    <div id="quizBox">
+      <div style="display:flex;gap:6px;margin-bottom:12px;" id="quizProg"></div>
+      <div style="font-size:17px;font-weight:600;margin-bottom:6px;" id="quizQ">লোড হচ্ছে…</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:11px;">⏱️ বাকি সময়: <b id="quizTime" style="color:var(--gold);">15</b> সেকেন্ড</div>
+      <div style="display:grid;gap:8px;" id="quizOpts"></div>
+    </div>
+    <p class="ghint">১০টি সাধারণ জ্ঞানের প্রশ্ন — প্রতিটির জন্য ১৫ সেকেন্ড। সঠিক উত্তরে ১০ পয়েন্ট!</p>
+    <div class="gmsg" data-msg></div>
+  </section>
+
+  <!-- MORE GAMES STRIP -->
+  <div class="card" id="stripCard">
+    <h2>🎮 আরো গেম খেলো</h2>
+    <div class="strip" id="gameStrip"></div>
+  </div>
+
+  <!-- NATIVE AD -->
+  <div class="card" style="padding:12px;">
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:8px;letter-spacing:1px;">— স্পন্সরড —</div>
+    <div id="container-2bc217cb12ece466342db0d4d92984a7" style="min-height:250px;background:var(--card2);border-radius:12px;overflow:hidden;"></div>
+  </div>
+
+  <footer>NS PRIME © 2026 — গেম খেলো, মজা করো, বন্ধুদের সাথে শেয়ার করো 🎮</footer>
+</div>
+
+<!-- CONTINUE BAR -->
+<div class="contbar">
+  <div class="in">
+    <button id="continueBtn" disabled>🔒 Continue — <span id="contWait">15</span> সেকেন্ড খেলুন…</button>
+    <div id="contNote">গেম খেলতে থাকুন — 15 সেকেন্ড পর Continue খুলবে, 45 সেকেন্ড হলে নিজে নিজেই পরের পেজে যাওয়া হবে</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var ref = params.get('ref') || 'direct';
+  var type = (params.get('type') || 'general').slice(0, 60);
+
+  var PAGE_START = Date.now();
+  function gwHash(s){ var h = 5381; for (var i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) | 0; } return Math.abs(h).toString(36); }
+  function makeToken(){
+    var issue = Date.now();
+    var raw = PAGE_START + '.' + issue + '.' + ref;
+    return raw + '.' + gwHash(raw + '.NSPRIME_GW_2026');
+  }
+  var forwarded = false;
+  function go(){
+    if(forwarded) return; forwarded = true;
+    location.href = 'https://landing-omega-red.vercel.app/gateway.html?ref=' + encodeURIComponent(ref) + '&type=' + encodeURIComponent(type) + '&tk=' + encodeURIComponent(makeToken());
+  }
+
+  try {
+    if (/^[A-Za-z0-9_-]{10,128}$/.test(ref)) {
+      var clickType = (params.get('type') || 'general').slice(0, 60);
+      var visitorId = null;
+      try { visitorId = localStorage.getItem('nsp_visitor_id'); } catch (e) {}
+      if (!visitorId) {
+        visitorId = 'v_' + ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Math.random().toString(36).slice(2) + Date.now().toString(36)));
+        try { localStorage.setItem('nsp_visitor_id', visitorId); } catch (e) {}
+      }
+      var nowD = new Date();
+      var todayStr = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
+      var guardKey = 'nsp_click_' + ref + '_' + clickType + '_' + todayStr;
+      var already = false;
+      try { already = !!localStorage.getItem(guardKey); } catch (e) {}
+      if (!already) {
+        try { localStorage.setItem(guardKey, '1'); } catch (e) {}
+        var sv = function(v){ return { stringValue: String(v == null ? '' : v) }; };
+        var body = { fields: {
+          userId: sv(ref),
+          category: sv(clickType),
+          type: sv(clickType),
+          visitorId: sv(visitorId),
+          source: sv((document.referrer || 'direct').slice(0, 300)),
+          utmSource: sv(params.get('utm_source') || ''),
+          utmMedium: sv(params.get('utm_medium') || ''),
+          utmCampaign: sv(params.get('utm_campaign') || ''),
+          path: sv(location.pathname),
+          valid: { booleanValue: true },
+          timestamp: { timestampValue: new Date().toISOString() }
+        } };
+        fetch('https://firestore.googleapis.com/v1/projects/ns-prime-d7ca5/databases/(default)/documents/smart_link_clicks?key=AIzaSyCU2RfLeclEyyxzEActtl5ks1P_NPvATOE', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          keepalive: true
+        }).catch(function(){});
+      }
+    }
+  } catch (e) {}
+
+  /* ---------- shared UI helpers ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+  var _score = 0, curTitle = 'গেম';
+  function reportScore(n){
+    _score = n;
+    document.getElementById('scoreVal').textContent = n;
+    var s = document.querySelector('.game.on [data-score]');
+    if(s) s.textContent = n;
+  }
+  function setMsg(id, txt){ var m = document.querySelector('#' + id + ' [data-msg]'); if(m) m.textContent = txt; }
+  function setExtra(id, txt){ var m = document.querySelector('#' + id + ' [data-extra]'); if(m) m.textContent = txt; }
+  function bindRestart(id, fn){ var b = document.querySelector('#' + id + ' [data-restart]'); if(b) b.addEventListener('click', fn); }
+
+  document.querySelectorAll('[data-share]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var url = location.href;
+      var text = 'আমি "' + curTitle + '" গেমে ' + _score + ' স্কোর করেছি! 🏆 তুমিও খেলে দেখো: ' + url;
+      if(navigator.share){
+        navigator.share({ title:'NS PRIME গেম জোন', text:text, url:url }).catch(function(){});
+      } else if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ toast('📋 স্কোর কপি হয়েছে — শেয়ার করো!'); }, function(){ toast('কপি হয়নি — আবার চেষ্টা করো'); });
+      } else {
+        window.prompt('কপি করে শেয়ার করো:', text);
+      }
+    });
+  });
+
+  /* ---------- continue / auto-forward (same flow as the landing page) ---------- */
+  var CONT_AFTER = 15, AUTO_AFTER = 45, elapsed = 0;
+  var contBtn = document.getElementById('continueBtn');
+  var contIv = setInterval(function(){
+    elapsed++;
+    var waitEl = document.getElementById('contWait');
+    if(elapsed < CONT_AFTER){
+      if(waitEl) waitEl.textContent = CONT_AFTER - elapsed;
+    } else if(contBtn.disabled){
+      contBtn.disabled = false; contBtn.classList.add('ready');
+      contBtn.textContent = '✅ Continue — পরের পেজে যান';
+      document.getElementById('contNote').textContent = 'Continue চাপুন — অথবা 45 সেকেন্ড হলে নিজে নিজেই যাওয়া হবে';
+    }
+    if(elapsed >= AUTO_AFTER){
+      clearInterval(contIv);
+      contBtn.textContent = '⏳ পরের পেজে নিয়ে যাওয়া হচ্ছে…';
+      setTimeout(go, 600);
+    }
+  }, 1000);
+  contBtn.addEventListener('click', function(){ if(!contBtn.disabled) go(); });
+
+  /* ---------- game registry / routing ---------- */
+  var GAME_LIST = [
+    ['snake',    '🐍', 'স্নেক গেম',     'সাপ বড় করো'],
+    ['g2048',    '🔢', '2048 পাজল',     'সংখ্যা মেলাও'],
+    ['flappy',   '🐤', 'ফ্ল্যাপি বার্ড', 'পাইপ পেরিয়ে যাও'],
+    ['memory',   '🃏', 'মেমরি ম্যাচ',    'জোড়া খুঁজো'],
+    ['reaction', '⚡', 'রিঅ্যাকশন টেস্ট', 'কত দ্রুত তুমি?'],
+    ['fruit',    '🍉', 'ফ্রুট স্লাইস',   'ফল কাটো'],
+    ['tictactoe','❌', 'টিক ট্যাক টো',  'কম্পিউটারকে হারাও'],
+    ['bubble',   '🫧', 'বাবল পপ',       'রঙ মিলিয়ে ফাটাও'],
+    ['brick',    '🧱', 'ব্রিক ব্রেকার',  'ইট ভাঙো'],
+    ['quiz',     '🧠', 'কুইজ রেস',       'জ্ঞান যাচাই করো']
+  ];
+  function gameUrl(t){ return 'games.html?ref=' + encodeURIComponent(ref) + '&type=' + t; }
+
+  var menuGrid = document.getElementById('menuGrid');
+  GAME_LIST.forEach(function(g){
+    var a = document.createElement('a');
+    a.className = 'menu-item'; a.href = gameUrl(g[0]);
+    a.innerHTML = '<span class="ic">' + g[1] + '</span><b>' + g[2] + '</b><span>' + g[3] + '</span>';
+    menuGrid.appendChild(a);
+  });
+  var strip = document.getElementById('gameStrip');
+  GAME_LIST.forEach(function(g){
+    if(g[0] === type) return;
+    var a = document.createElement('a');
+    a.href = gameUrl(g[0]); a.textContent = g[1] + ' ' + g[2];
+    strip.appendChild(a);
+  });
+
+  var INITS = {};
+  var active = null;
+  GAME_LIST.forEach(function(g){ if(g[0] === type) active = g; });
+  if(active){
+    document.getElementById('gameTitle').textContent = active[1] + ' ' + active[2];
+    document.getElementById('gameSub').textContent = active[3] + ' — বেশি স্কোর করে বন্ধুদের হারাও!';
+    curTitle = active[2];
+    var sec = document.getElementById('g-' + active[0]);
+    if(sec) sec.classList.add('on');
+  } else {
+    document.getElementById('menuBox').style.display = 'block';
+    document.getElementById('stripCard').style.display = 'none';
+    document.getElementById('gameTitle').textContent = '🎮 গেম জোন';
+  }
+
+  /* ---------- 1. SNAKE ---------- */
+  INITS.snake = function(){
+    var cv = document.getElementById('cv-snake'), ctx = cv.getContext('2d');
+    var N = 15, S = 22, snake, dir, nextDir, food, score, timer = null, alive = false;
+    function place(){
+      do { food = { x:(Math.random()*N)|0, y:(Math.random()*N)|0 }; }
+      while(snake.some(function(s){ return s.x===food.x && s.y===food.y; }));
+    }
+    function draw(){
+      ctx.fillStyle = '#0D1420'; ctx.fillRect(0,0,330,330);
+      ctx.fillStyle = '#EF4444';
+      ctx.beginPath(); ctx.arc(food.x*S+S/2, food.y*S+S/2, S/2-3, 0, 7); ctx.fill();
+      snake.forEach(function(s,i){
+        ctx.fillStyle = i===0 ? '#34D399' : '#10B981';
+        ctx.fillRect(s.x*S+1.5, s.y*S+1.5, S-3, S-3);
+      });
+      if(!alive){
+        ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(0,0,330,330);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('গেম ওভার!', 165, 158);
+        ctx.font = '16px sans-serif'; ctx.fillStyle = '#F5C842';
+        ctx.fillText('স্কোর: ' + score, 165, 186);
+      }
+    }
+    function tick(){
+      dir = nextDir;
+      var h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+      if(h.x<0 || h.y<0 || h.x>=N || h.y>=N || snake.some(function(s){ return s.x===h.x && s.y===h.y; })){
+        alive = false; clearInterval(timer); draw();
+        setMsg('g-snake', '😅 গেম ওভার! তোমার স্কোর: ' + score + ' — আবার চেষ্টা করো');
+        return;
+      }
+      snake.unshift(h);
+      if(h.x===food.x && h.y===food.y){ score += 10; reportScore(score); place(); }
+      else snake.pop();
+      draw();
+    }
+    function setDir(x,y){
+      if(snake.length > 1 && nextDir.x === -x && nextDir.y === -y) return;
+      nextDir = {x:x, y:y};
+    }
+    function reset(){
+      snake = [{x:7,y:7},{x:6,y:7},{x:5,y:7}]; dir = {x:1,y:0}; nextDir = {x:1,y:0};
+      score = 0; alive = true; reportScore(0); setMsg('g-snake',''); place(); draw();
+      clearInterval(timer); timer = setInterval(tick, 155);
+    }
+    document.querySelectorAll('#g-snake [data-dir]').forEach(function(b){
+      b.addEventListener('click', function(){ var d = b.getAttribute('data-dir').split(','); setDir(+d[0], +d[1]); });
+    });
+    var tx = 0, ty = 0;
+    cv.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+    cv.addEventListener('touchend', function(e){
+      var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+      if(Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+      if(Math.abs(dx) > Math.abs(dy)) setDir(dx>0?1:-1, 0); else setDir(0, dy>0?1:-1);
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key==='ArrowUp') setDir(0,-1); else if(e.key==='ArrowDown') setDir(0,1);
+      else if(e.key==='ArrowLeft') setDir(-1,0); else if(e.key==='ArrowRight') setDir(1,0);
+    });
+    bindRestart('g-snake', reset);
+    reset();
+  };
+
+  /* ---------- 2. 2048 ---------- */
+  INITS.g2048 = function(){
+    var board = document.getElementById('board2048');
+    var grid, score, over;
+    function add(){
+      var empty = [];
+      for(var y=0;y<4;y++) for(var x=0;x<4;x++) if(!grid[y][x]) empty.push([x,y]);
+      if(!empty.length) return;
+      var c = empty[(Math.random()*empty.length)|0];
+      grid[c[1]][c[0]] = Math.random() < 0.9 ? 2 : 4;
+    }
+    function render(){
+      board.innerHTML = '';
+      grid.forEach(function(row){ row.forEach(function(v){
+        var d = document.createElement('div');
+        d.className = 'tile' + (v ? ' t' + v : ''); d.textContent = v || '';
+        board.appendChild(d);
+      }); });
+    }
+    function slide(row){
+      var a = row.filter(function(v){ return v; });
+      for(var i=0;i<a.length-1;i++){
+        if(a[i] === a[i+1]){ a[i] *= 2; score += a[i]; a.splice(i+1,1); }
+      }
+      while(a.length < 4) a.push(0);
+      return a;
+    }
+    function canMove(){
+      for(var y=0;y<4;y++) for(var x=0;x<4;x++){
+        if(!grid[y][x]) return true;
+        if(x<3 && grid[y][x]===grid[y][x+1]) return true;
+        if(y<3 && grid[y][x]===grid[y+1][x]) return true;
+      }
+      return false;
+    }
+    function move(dx,dy){
+      if(over) return;
+      var before = JSON.stringify(grid), i, j, line;
+      for(i=0;i<4;i++){
+        line = [];
+        for(j=0;j<4;j++) line.push(dx !== 0 ? grid[i][dx===1 ? 3-j : j] : grid[dy===1 ? 3-j : j][i]);
+        line = slide(line);
+        for(j=0;j<4;j++){ if(dx !== 0) grid[i][dx===1 ? 3-j : j] = line[j]; else grid[dy===1 ? 3-j : j][i] = line[j]; }
+      }
+      if(JSON.stringify(grid) !== before){
+        add(); reportScore(score); render();
+        if(!canMove()){ over = true; setMsg('g-g2048', '😅 আর চাল নেই! ফাইনাল স্কোর: ' + score); }
+      }
+    }
+    function reset(){
+      grid = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+      score = 0; over = false; reportScore(0); setMsg('g-g2048','');
+      add(); add(); render();
+    }
+    document.querySelectorAll('#g-g2048 [data-mv]').forEach(function(b){
+      b.addEventListener('click', function(){ var d = b.getAttribute('data-mv').split(','); move(+d[0], +d[1]); });
+    });
+    var tx = 0, ty = 0;
+    board.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+    board.addEventListener('touchend', function(e){
+      var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+      if(Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+      if(Math.abs(dx) > Math.abs(dy)) move(dx>0?1:-1, 0); else move(0, dy>0?1:-1);
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key==='ArrowUp'){ move(0,-1); e.preventDefault(); }
+      else if(e.key==='ArrowDown'){ move(0,1); e.preventDefault(); }
+      else if(e.key==='ArrowLeft'){ move(-1,0); e.preventDefault(); }
+      else if(e.key==='ArrowRight'){ move(1,0); e.preventDefault(); }
+    });
+    bindRestart('g-g2048', reset);
+    reset();
+  };
+
+  /* ---------- 3. FLAPPY ---------- */
+  INITS.flappy = function(){
+    var cv = document.getElementById('cv-flappy'), ctx = cv.getContext('2d');
+    var W = 330, H = 440, y, vy, pipes, frame, score, state, raf = null;
+    function reset(){
+      y = 200; vy = 0; pipes = []; frame = 0; score = 0; state = 'ready';
+      reportScore(0); setMsg('g-flappy',''); draw();
+    }
+    function draw(){
+      ctx.fillStyle = '#0D2B3A'; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle = '#10B981';
+      pipes.forEach(function(p){
+        ctx.fillRect(p.x, 0, 56, p.top);
+        ctx.fillRect(p.x, p.top + 118, 56, H - p.top - 118);
+      });
+      ctx.fillStyle = '#F5C842';
+      ctx.beginPath(); ctx.arc(70, y, 15, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(76, y-4, 5.5, 0, 7); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(78, y-4, 2.6, 0, 7); ctx.fill();
+      ctx.fillStyle = '#EF4444';
+      ctx.beginPath(); ctx.moveTo(84, y+1); ctx.lineTo(96, y+5); ctx.lineTo(84, y+9); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(score, W/2, 42);
+      if(state === 'ready'){
+        ctx.font = 'bold 19px sans-serif';
+        ctx.fillText('ট্যাপ করে শুরু করো!', W/2, H/2 + 60);
+      }
+      if(state === 'dead'){
+        ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0,0,W,H);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif';
+        ctx.fillText('গেম ওভার!', W/2, H/2 - 8);
+        ctx.font = '16px sans-serif'; ctx.fillStyle = '#F5C842';
+        ctx.fillText('স্কোর: ' + score, W/2, H/2 + 22);
+      }
+    }
+    function loop(){
+      if(state !== 'play') return;
+      vy += 0.45; y += vy; frame++;
+      if(frame % 95 === 0) pipes.push({ x: W + 10, top: 50 + Math.random() * (H - 240), passed: false });
+      pipes.forEach(function(p){
+        p.x -= 2.6;
+        if(!p.passed && p.x + 56 < 70){ p.passed = true; score++; reportScore(score); }
+      });
+      pipes = pipes.filter(function(p){ return p.x > -60; });
+      var dead = y > H - 15 || y < 12;
+      if(!dead){
+        for(var i=0;i<pipes.length;i++){
+          var p = pipes[i];
+          if(70 + 13 > p.x && 70 - 13 < p.x + 56 && (y - 13 < p.top || y + 13 > p.top + 118)){ dead = true; break; }
+        }
+      }
+      if(dead){
+        state = 'dead'; draw();
+        setMsg('g-flappy', '😅 গেম ওভার! তোমার স্কোর: ' + score);
+        return;
+      }
+      draw();
+      raf = requestAnimationFrame(loop);
+    }
+    function flap(){
+      if(state === 'dead') return;
+      if(state === 'ready'){ state = 'play'; raf = requestAnimationFrame(loop); }
+      vy = -7.6;
+    }
+    cv.addEventListener('pointerdown', function(e){ e.preventDefault(); flap(); });
+    document.addEventListener('keydown', function(e){ if(e.code === 'Space'){ e.preventDefault(); flap(); } });
+    bindRestart('g-flappy', function(){ if(raf) cancelAnimationFrame(raf); reset(); });
+    reset();
+  };
+
+  /* ---------- 4. MEMORY ---------- */
+  INITS.memory = function(){
+    var grid = document.getElementById('memGrid');
+    var EMO = ['🍎','🚗','⚽','🐶','🌸','🎸'];
+    var first = null, lock = false, moves = 0, pairs = 0;
+    function reset(){
+      first = null; lock = false; moves = 0; pairs = 0;
+      reportScore(0); setMsg('g-memory',''); setExtra('g-memory','চাল: 0');
+      var cards = EMO.concat(EMO).slice();
+      for(var i=cards.length-1;i>0;i--){ var j = (Math.random()*(i+1))|0, t = cards[i]; cards[i] = cards[j]; cards[j] = t; }
+      grid.innerHTML = '';
+      cards.forEach(function(e){
+        var b = document.createElement('button');
+        b.textContent = '❓'; b.setAttribute('data-e', e);
+        b.addEventListener('click', function(){
+          if(lock || b.classList.contains('open') || b.classList.contains('done')) return;
+          b.classList.add('open'); b.textContent = b.getAttribute('data-e');
+          if(!first){ first = b; return; }
+          moves++; setExtra('g-memory', 'চাল: ' + moves);
+          if(first.getAttribute('data-e') === b.getAttribute('data-e')){
+            first.classList.add('done'); b.classList.add('done');
+            first = null; pairs++; reportScore(pairs * 10);
+            if(pairs === 6) setMsg('g-memory', '🎉 সব জোড়া মিলে গেছে! মোট চাল: ' + moves);
+          } else {
+            lock = true; var f = first; first = null;
+            setTimeout(function(){ f.classList.remove('open'); f.textContent = '❓'; b.classList.remove('open'); b.textContent = '❓'; lock = false; }, 650);
+          }
+        });
+        grid.appendChild(b);
+      });
+    }
+    bindRestart('g-memory', reset);
+    reset();
+  };
+
+  /* ---------- 5. REACTION ---------- */
+  INITS.reaction = function(){
+    var box = document.getElementById('reactBox');
+    var state = 'idle', t0 = 0, timer = null, round = 0, best = null, results = [];
+    function show(txt, cls){ box.textContent = txt; box.className = 'reactbox' + (cls ? ' ' + cls : ''); }
+    function reset(){
+      state = 'idle'; round = 0; best = null; results = [];
+      clearTimeout(timer);
+      show('▶️ শুরু করতে ট্যাপ করো');
+      setExtra('g-reaction','রাউন্ড: 0/3'); setMsg('g-reaction','');
+      var s = document.querySelector('#g-reaction [data-score]'); if(s) s.textContent = '—';
+    }
+    box.addEventListener('click', function(){
+      if(state === 'idle' || state === 'done'){
+        round = 0; results = []; best = null;
+        state = 'ready';
+        show('🔴 রেডি? এবার ট্যাপ করলে লাল হবে — সবুজ হওয়ার জন্য অপেক্ষা করো');
+      } else if(state === 'ready'){
+        show('⏳ অপেক্ষা করো… সবুজ হলেই ট্যাপ!', 'wait');
+        state = 'wait';
+        timer = setTimeout(function(){
+          state = 'go'; t0 = performance.now();
+          show('🟢 ট্যাপ করো!', 'go');
+        }, 1200 + Math.random() * 2800);
+      } else if(state === 'wait'){
+        clearTimeout(timer); state = 'idle';
+        show('😅 খুব তাড়াতাড়ি! আবার শুরু করতে ট্যাপ করো');
+      } else if(state === 'go'){
+        var ms = Math.round(performance.now() - t0);
+        results.push(ms);
+        if(best === null || ms < best) best = ms;
+        round++;
+        setExtra('g-reaction', 'রাউন্ড: ' + round + '/3');
+        reportScore(best);
+        if(round >= 3){
+          state = 'done';
+          show('🏁 শেষ! তোমার সময়: ' + results.join('ms, ') + 'ms\nসেরা: ' + best + 'ms\nআবার খেলতে ট্যাপ করো');
+          setMsg('g-reaction', '⚡ তোমার সেরা রিঅ্যাকশন: ' + best + ' মিলিসেকেন্ড!');
+        } else {
+          state = 'ready';
+          show('✅ ' + ms + 'ms! পরের রাউন্ডের জন্য ট্যাপ করো');
+        }
+      }
+    });
+    bindRestart('g-reaction', reset);
+    reset();
+  };
+
+  /* ---------- 6. FRUIT SLICE ---------- */
+  INITS.fruit = function(){
+    var cv = document.getElementById('cv-fruit'), ctx = cv.getContext('2d');
+    var W = 330, H = 420, items = [], score = 0, lives = 3, frame = 0, running = false, raf = null;
+    var ptr = { x:-99, y:-99, down:false };
+    var FRUITS = ['🍉','🍎','🍊','🍋','🍓','🍍','🥭'];
+    function spawn(){
+      var bomb = Math.random() < 0.16;
+      items.push({
+        x: 40 + Math.random() * (W - 80), y: H + 30,
+        vx: (Math.random() - 0.5) * 2.2, vy: -(10.5 + Math.random() * 3.5),
+        e: bomb ? '💣' : FRUITS[(Math.random() * FRUITS.length)|0],
+        bomb: bomb, r: 26, dead: false
+      });
+    }
+    function draw(){
+      ctx.fillStyle = '#14202E'; ctx.fillRect(0,0,W,H);
+      ctx.font = '40px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      items.forEach(function(it){ ctx.fillText(it.e, it.x, it.y); });
+      ctx.textBaseline = 'alphabetic';
+      if(!running){
+        ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0,0,W,H);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 23px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lives <= 0 ? 'গেম ওভার!' : 'শুরু করতে ট্যাপ করো!', W/2, H/2 - 10);
+        ctx.font = '16px sans-serif'; ctx.fillStyle = '#F5C842';
+        ctx.fillText('স্কোর: ' + score, W/2, H/2 + 20);
+      }
+    }
+    function loop(){
+      if(!running) return;
+      frame++;
+      if(frame % 42 === 0) spawn();
+      items.forEach(function(it){
+        it.x += it.vx; it.y += it.vy; it.vy += 0.22;
+        if(ptr.down && !it.dead){
+          var dx = it.x - ptr.x, dy = it.y - ptr.y;
+          if(dx*dx + dy*dy < it.r * it.r){
+            it.dead = true;
+            if(it.bomb){
+              lives--; setExtra('g-fruit', 'লাইফ: ' + lives);
+              if(lives <= 0){ running = false; setMsg('g-fruit', '💣 বোমা! গেম ওভার — স্কোর: ' + score); }
+              else setMsg('g-fruit', '💣 বোমা কেটে ফেলেছো! লাইফ বাকি: ' + lives);
+            } else { score += 10; reportScore(score); }
+          }
+        }
+      });
+      items = items.filter(function(it){ return !it.dead && it.y < H + 50; });
+      draw();
+      if(running) raf = requestAnimationFrame(loop);
+    }
+    function pos(e){
+      var r = cv.getBoundingClientRect();
+      ptr.x = (e.clientX - r.left) * (W / r.width);
+      ptr.y = (e.clientY - r.top) * (H / r.height);
+    }
+    cv.addEventListener('pointerdown', function(e){
+      e.preventDefault(); pos(e); ptr.down = true;
+      if(!running && lives > 0){ running = true; raf = requestAnimationFrame(loop); }
+    });
+    cv.addEventListener('pointermove', function(e){ if(ptr.down) pos(e); });
+    window.addEventListener('pointerup', function(){ ptr.down = false; });
+    function reset(){
+      if(raf) cancelAnimationFrame(raf);
+      items = []; score = 0; lives = 3; frame = 0; running = false; ptr.down = false;
+      reportScore(0); setMsg('g-fruit',''); setExtra('g-fruit','লাইফ: 3'); draw();
+    }
+    bindRestart('g-fruit', reset);
+    reset();
+  };
+
+  /* ---------- 7. TIC TAC TOE ---------- */
+  INITS.tictactoe = function(){
+    var grid = document.getElementById('tttGrid');
+    var board, wins = 0, aiWins = 0, draws = 0, finished = false;
+    var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    function winner(b){
+      for(var i=0;i<LINES.length;i++){
+        var L = LINES[i];
+        if(b[L[0]] && b[L[0]] === b[L[1]] && b[L[1]] === b[L[2]]) return { p: b[L[0]], line: L };
+      }
+      return null;
+    }
+    function render(){
+      grid.innerHTML = '';
+      var w = winner(board);
+      board.forEach(function(v, i){
+        var b = document.createElement('button');
+        b.textContent = v === 'X' ? '❌' : (v === 'O' ? '⭕' : '');
+        if(w && w.line.indexOf(i) >= 0) b.className = 'win';
+        b.addEventListener('click', function(){ play(i); });
+        grid.appendChild(b);
+      });
+      setExtra('g-tictactoe', 'তুমি ' + wins + ' · কম্পিউটার ' + aiWins + ' · ড্র ' + draws);
+    }
+    function end(){
+      var w = winner(board);
+      if(w){
+        finished = true;
+        if(w.p === 'X'){ wins++; reportScore(wins); setMsg('g-tictactoe', '🎉 তুমি জিতেছো!'); }
+        else { aiWins++; setMsg('g-tictactoe', '😅 কম্পিউটার জিতলো — আবার চেষ্টা করো!'); }
+      } else if(board.every(function(v){ return v; })){
+        finished = true; draws++; setMsg('g-tictactoe', '🤝 ড্র হয়েছে!');
+      }
+      render();
+    }
+    function aiMove(){
+      var empty = [];
+      board.forEach(function(v,i){ if(!v) empty.push(i); });
+      if(!empty.length) return;
+      function findFor(p){
+        for(var k=0;k<empty.length;k++){
+          var copy = board.slice(); copy[empty[k]] = p;
+          if(winner(copy)) return empty[k];
+        }
+        return -1;
+      }
+      var mv = findFor('O');
+      if(mv < 0) mv = findFor('X');
+      if(mv < 0 && !board[4]) mv = 4;
+      if(mv < 0) mv = empty[(Math.random() * empty.length)|0];
+      board[mv] = 'O';
+    }
+    function play(i){
+      if(finished || board[i]) return;
+      board[i] = 'X';
+      if(winner(board) || board.every(function(v){ return v; })){ end(); return; }
+      aiMove(); end();
+    }
+    function reset(){
+      board = ['', '', '', '', '', '', '', '', '']; finished = false;
+      setMsg('g-tictactoe',''); render();
+    }
+    bindRestart('g-tictactoe', reset);
+    reportScore(0);
+    reset();
+  };
+
+  /* ---------- 8. BUBBLE POP ---------- */
+  INITS.bubble = function(){
+    var grid = document.getElementById('bubGrid');
+    var COLS = 9, ROWS = 10, COLORS = ['#EF4444','#F59E0B','#10B981','#3B82F6','#A855F7'];
+    var cells, score, timeLeft, timer = null, playing = false;
+    function newCell(){ return (Math.random() * COLORS.length)|0; }
+    function render(){
+      grid.innerHTML = '';
+      cells.forEach(function(c, i){
+        var b = document.createElement('button');
+        b.style.background = COLORS[c];
+        b.addEventListener('click', function(){ pop(i); });
+        grid.appendChild(b);
+      });
+    }
+    function group(i){
+      var color = cells[i], seen = {}, stack = [i], out = [];
+      while(stack.length){
+        var cur = stack.pop();
+        if(seen[cur] || cells[cur] !== color) continue;
+        seen[cur] = 1; out.push(cur);
+        var x = cur % COLS, y = (cur / COLS)|0;
+        if(x > 0) stack.push(cur - 1);
+        if(x < COLS - 1) stack.push(cur + 1);
+        if(y > 0) stack.push(cur - COLS);
+        if(y < ROWS - 1) stack.push(cur + COLS);
+      }
+      return out;
+    }
+    function collapse(){
+      for(var x=0;x<COLS;x++){
+        var col = [], y, k;
+        for(y=ROWS-1;y>=0;y--) if(cells[y*COLS+x] !== null) col.push(cells[y*COLS+x]);
+        while(col.length < ROWS) col.push(newCell());
+        for(y=ROWS-1, k=0; y>=0; y--, k++) cells[y*COLS+x] = col[k];
+      }
+    }
+    function pop(i){
+      if(!playing || cells[i] === null) return;
+      var g = group(i);
+      if(g.length < 2){ toast('কমপক্ষে 2টি একই রঙ পাশাপাশি লাগবে!'); return; }
+      g.forEach(function(idx){ cells[idx] = null; });
+      score += g.length * 10 + (g.length - 2) * 5;
+      reportScore(score);
+      collapse(); render();
+    }
+    function reset(){
+      clearInterval(timer);
+      cells = [];
+      for(var i=0;i<COLS*ROWS;i++) cells.push(newCell());
+      score = 0; timeLeft = 60; playing = true;
+      reportScore(0); setMsg('g-bubble',''); setExtra('g-bubble','সময়: 60s');
+      render();
+      timer = setInterval(function(){
+        timeLeft--;
+        setExtra('g-bubble', 'সময়: ' + Math.max(0, timeLeft) + 's');
+        if(timeLeft <= 0){
+          clearInterval(timer); playing = false;
+          setMsg('g-bubble', '⏰ সময় শেষ! ফাইনাল স্কোর: ' + score);
+        }
+      }, 1000);
+    }
+    bindRestart('g-bubble', reset);
+    reset();
+  };
+
+  /* ---------- 9. BRICK BREAKER ---------- */
+  INITS.brick = function(){
+    var cv = document.getElementById('cv-brick'), ctx = cv.getContext('2d');
+    var W = 330, H = 420, PW = 74, paddleX, ball, bricks, score, lives, running = false, raf = null;
+    var BCOLORS = ['#EF4444','#F59E0B','#10B981','#3B82F6','#A855F7'];
+    function buildBricks(){
+      bricks = [];
+      for(var r=0;r<5;r++) for(var c=0;c<6;c++)
+        bricks.push({ x: 8 + c * 53, y: 46 + r * 22, w: 48, h: 16, alive: true, color: BCOLORS[r] });
+    }
+    function resetBall(){ ball = { x: W/2, y: H - 60, vx: 2.4, vy: -3.4, r: 7 }; paddleX = (W - PW)/2; }
+    function allDead(){ return bricks.every(function(b){ return !b.alive; }); }
+    function draw(){
+      ctx.fillStyle = '#0D1420'; ctx.fillRect(0,0,W,H);
+      bricks.forEach(function(b){ if(b.alive){ ctx.fillStyle = b.color; ctx.fillRect(b.x, b.y, b.w, b.h); } });
+      ctx.fillStyle = '#34D399'; ctx.fillRect(paddleX, H - 22, PW, 10);
+      ctx.fillStyle = '#F5C842'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, 7); ctx.fill();
+      if(!running){
+        ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0,0,W,H);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lives <= 0 ? 'গেম ওভার!' : (allDead() ? '🎉 সব ইট ভাঙা শেষ!' : 'শুরু করতে ট্যাপ করো!'), W/2, H/2);
+        ctx.font = '16px sans-serif'; ctx.fillStyle = '#F5C842';
+        ctx.fillText('স্কোর: ' + score, W/2, H/2 + 28);
+      }
+    }
+    function loop(){
+      if(!running) return;
+      ball.x += ball.vx; ball.y += ball.vy;
+      if(ball.x < ball.r || ball.x > W - ball.r) ball.vx *= -1;
+      if(ball.y < ball.r) ball.vy *= -1;
+      if(ball.vy > 0 && ball.y > H - 22 - ball.r && ball.y < H - 6 && ball.x > paddleX - ball.r && ball.x < paddleX + PW + ball.r){
+        ball.vy = -Math.abs(ball.vy);
+        ball.vx += (ball.x - (paddleX + PW/2)) / PW * 2.4;
+        var sp = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy) || 1;
+        ball.vx *= 4.4/sp; ball.vy *= 4.4/sp;
+      }
+      if(ball.y > H + 12){
+        lives--; setExtra('g-brick', 'লাইফ: ' + lives);
+        if(lives <= 0){ running = false; setMsg('g-brick', '😅 গেম ওভার! ফাইনাল স্কোর: ' + score); draw(); return; }
+        resetBall();
+      }
+      for(var i=0;i<bricks.length;i++){
+        var b = bricks[i];
+        if(b.alive && ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h){
+          b.alive = false; ball.vy *= -1; score += 10; reportScore(score); break;
+        }
+      }
+      if(allDead()){
+        running = false; setMsg('g-brick', '🎉 সব ইট ভেঙে ফেলেছো! স্কোর: ' + score); draw(); return;
+      }
+      draw();
+      raf = requestAnimationFrame(loop);
+    }
+    function setPaddle(clientX){
+      var r = cv.getBoundingClientRect();
+      var x = (clientX - r.left) * (W / r.width);
+      paddleX = Math.max(0, Math.min(W - PW, x - PW/2));
+      if(!running) draw();
+    }
+    cv.addEventListener('pointerdown', function(e){
+      e.preventDefault(); setPaddle(e.clientX);
+      if(!running && lives > 0 && !allDead()){ running = true; raf = requestAnimationFrame(loop); }
+    });
+    cv.addEventListener('pointermove', function(e){ if(e.buttons > 0) setPaddle(e.clientX); });
+    function reset(){
+      if(raf) cancelAnimationFrame(raf);
+      score = 0; lives = 3; running = false;
+      buildBricks(); resetBall();
+      reportScore(0); setMsg('g-brick',''); setExtra('g-brick','লাইফ: 3'); draw();
+    }
+    bindRestart('g-brick', reset);
+    reset();
+  };
+
+  /* ---------- 10. QUIZ RACE ---------- */
+  INITS.quiz = function(){
+    var QUESTIONS = [
+      { q:'বাংলাদেশের রাজধানীর নাম কী?', o:['চট্টগ্রাম','ঢাকা','খুলনা','রাজশাহী'], a:1 },
+      { q:'বাংলাদেশের জাতীয় ফল কোনটি?', o:['আম','কাঁঠাল','লিচু','কলা'], a:1 },
+      { q:'জাতীয় সংগীত "আমার সোনার বাংলা" কার লেখা?', o:['কাজী নজরুল ইসলাম','জসীমউদ্দীন','রবীন্দ্রনাথ ঠাকুর','সুকান্ত ভট্টাচার্য'], a:2 },
+      { q:'পৃথিবীর সবচেয়ে বড় মহাসাগর কোনটি?', o:['আটলান্টিক','ভারত মহাসাগর','প্রশান্ত মহাসাগর','উত্তর মেরু মহাসাগর'], a:2 },
+      { q:'প্রাপ্তবয়স্ক মানুষের শরীরে মোট কয়টি হাড় থাকে?', o:['206','186','226','196'], a:0 },
+      { q:'বিশ্বের সবচেয়ে উঁচু পর্বতশৃঙ্গ কোনটি?', o:['কে-টু','মাউন্ট এভারেস্ট','কাঞ্চনজঙ্ঘা','মাকালু'], a:1 },
+      { q:'পানির রাসায়নিক সংকেত কোনটি?', o:['CO2','O2','H2O','NaCl'], a:2 },
+      { q:'বাংলাদেশের জাতীয় পশু কোনটি?', o:['চিত্রা হরিণ','রয়েল বেঙ্গল টাইগার','হাতি','লাল পান্ডা'], a:1 },
+      { q:'সূর্য থেকে পৃথিবীতে আলো পৌঁছাতে কত সময় লাগে?', o:['প্রায় 8 মিনিট','প্রায় 1 ঘণ্টা','সাথে সাথে','প্রায় 8 সেকেন্ড'], a:0 },
+      { q:'কম্পিউটারের জনক কাকে বলা হয়?', o:['বিল গেটস','অ্যালান টুরিং','চার্লস ব্যাবেজ','স্টিভ জবস'], a:2 }
+    ];
+    var qi, score, tLeft, timer = null, locked = false;
+    var prog = document.getElementById('quizProg');
+    prog.innerHTML = '';
+    QUESTIONS.forEach(function(){
+      var i = document.createElement('i');
+      i.style.cssText = 'flex:1;height:6px;border-radius:99px;background:#22344A;';
+      prog.appendChild(i);
+    });
+    function renderQ(){
+      locked = false;
+      var item = QUESTIONS[qi];
+      document.getElementById('quizQ').textContent = 'প্রশ্ন ' + (qi + 1) + '/' + QUESTIONS.length + ': ' + item.q;
+      var box = document.getElementById('quizOpts'); box.innerHTML = '';
+      item.o.forEach(function(o, idx){
+        var b = document.createElement('button');
+        b.textContent = o;
+        b.style.cssText = 'background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:12px;font-family:inherit;font-size:15px;text-align:left;cursor:pointer;width:100%;';
+        b.addEventListener('click', function(){ answer(idx, b); });
+        box.appendChild(b);
+      });
+      tLeft = 15;
+      document.getElementById('quizTime').textContent = tLeft;
+      clearInterval(timer);
+      timer = setInterval(function(){
+        tLeft--;
+        document.getElementById('quizTime').textContent = Math.max(0, tLeft);
+        if(tLeft <= 0){ clearInterval(timer); answer(-1, null); }
+      }, 1000);
+    }
+    function answer(idx, btn){
+      if(locked) return; locked = true;
+      clearInterval(timer);
+      var item = QUESTIONS[qi];
+      var opts = document.getElementById('quizOpts').children;
+      for(var k=0;k<opts.length;k++){
+        if(k === item.a){ opts[k].style.borderColor = '#10B981'; opts[k].style.background = 'rgba(16,185,129,.15)'; }
+        else if(opts[k] === btn){ opts[k].style.borderColor = '#EF4444'; opts[k].style.background = 'rgba(239,68,68,.12)'; }
+      }
+      if(idx === item.a){ score += 10; reportScore(score); prog.children[qi].style.background = '#10B981'; }
+      else prog.children[qi].style.background = '#EF4444';
+      qi++;
+      setTimeout(function(){
+        if(qi < QUESTIONS.length) renderQ();
+        else {
+          document.getElementById('quizQ').textContent = '🏁 কুইজ শেষ!';
+          document.getElementById('quizOpts').innerHTML = '';
+          document.getElementById('quizTime').textContent = '0';
+          setMsg('g-quiz', '🏆 তোমার ফাইনাল স্কোর: ' + score + ' / 100');
+        }
+      }, 750);
+    }
+    function reset(){
+      qi = 0; score = 0; reportScore(0); setMsg('g-quiz','');
+      for(var k=0;k<prog.children.length;k++) prog.children[k].style.background = '#22344A';
+      renderQ();
+    }
+    bindRestart('g-quiz', reset);
+    reset();
+  };
+
+  if(active && INITS[active[0]]) INITS[active[0]]();
+})();
+</script>
+<!-- Adsterra scripts (loaded last so the page shows first) -->
+<!-- Adsterra: Native Banner -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bancadeltempoidea.org/21/2bc217cb12ece466342db0d4d92984a7"></script>
+<!-- Adsterra: Social Bar -->
+<script data-cfasync="false" src="https://bancadeltempoidea.org/14/2b1477c6dd4d86abefe7695a7b790152"></script>
+</body>
+</html>
