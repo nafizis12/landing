@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Secure Gateway — NS PRIME</title>
+<title>স্পন্সরড অফার — NS PRIME</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body{ background:#0A0E13; color:#E8EEF5; font-family:system-ui,'Hind Siliguri',sans-serif; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
@@ -25,21 +25,12 @@
 </head>
 <body>
 <div class="box">
-  <div class="shield">🛡️</div>
-  <h1>Secure Gateway</h1>
-  <div class="bn">সার্ভারে সিকিউর কানেকশন তৈরি হচ্ছে।</div>
-  <div class="avatars">
-    <img src="https://randomuser.me/api/portraits/women/12.jpg" alt="">
-    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="">
-    <img src="https://randomuser.me/api/portraits/women/45.jpg" alt="">
-    <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="">
-  </div>
-  <div class="joined">30+ জন আজ এই গেটওয়ে ব্যবহার করেছে</div>
-  <div class="ring"></div>
-  <div style="font-weight:600;">Connecting...</div>
-  <div class="bar"><i id="barFill"></i></div>
-  <div class="badge">🔒 Protection Active</div>
-  <div class="foot">Platform Secured by NS Prime</div>
+  <div class="shield">📢</div>
+  <h1>স্পন্সরড অফার</h1>
+  <div class="bn">নিচের বাটনে ক্লিক করলে আপনি একজন বিজ্ঞাপনদাতার পেজে যাবেন। এটি NS PRIME-এর নিজের পেজ নয়। না চাইলে ফিরে যান।</div>
+  <button id="offerBtn" disabled style="width:100%;border:none;border-radius:14px;padding:16px;font-size:18px;font-weight:700;font-family:inherit;background:#22344A;color:#93A4B8;cursor:not-allowed">অপেক্ষা করুন…</button>
+  <a href="landing.html" style="display:block;margin-top:14px;color:#34D399;text-decoration:none;font-weight:600">← গেম জোনে ফিরে যান</a>
+  <div class="foot">বিজ্ঞাপনে ক্লিক করা সম্পূর্ণ ঐচ্ছিক।</div>
 </div>
 
 <script type="module">
@@ -48,7 +39,7 @@ import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/1
 import { getFirestore, doc, getDoc, setDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ===== CONFIG ===== */
-var GOOGLE_URL = "https://www.google.com";
+var BLOCKED = false;
 var CLICK_LIMIT = 3;          /* per IP per 24h */
 var RESET_HOURS = 24;
 var FP_LIMIT = 6;             /* per device per day (soft layer) */
@@ -61,40 +52,29 @@ var DEFAULT_LINKS = [
   "https://auctionr.org/4/46daf4dbdc3229cc7c466fb2a24b7738"
 ];
 
-var started = Date.now();
-var barTimer = setInterval(function(){
-  var p = Math.min(92, (Date.now() - started) / 14);
-  document.getElementById('barFill').style.width = p + '%';
-}, 100);
 function finish(url){
-  clearInterval(barTimer);
-  document.getElementById('barFill').style.width = '100%';
-  var wait = Math.max(0, 1200 - (Date.now() - started));
-  setTimeout(function(){ location.replace(url); }, wait);
+  if (BLOCKED) return;
+  var btn = document.getElementById('offerBtn');
+  btn.disabled = false;
+  btn.textContent = 'স্পন্সরড অফার পেজে যান →';
+  btn.style.background = 'linear-gradient(135deg,#10B981,#0B7A5C)';
+  btn.style.color = '#fff';
+  btn.style.cursor = 'pointer';
+  btn.onclick = function(){ location.href = url; };
+}
+function blocked(msg){
+  BLOCKED = true;
+  var btn = document.getElementById('offerBtn');
+  btn.disabled = true;
+  btn.textContent = msg;
+  btn.style.cursor = 'not-allowed';
 }
 
 /* bot check — webdriver + bad user-agents */
-if (navigator.webdriver) { location.replace(GOOGLE_URL); throw new Error('bot'); }
+if (navigator.webdriver) { blocked('এই ব্রাউজারে অফার দেখানো যাচ্ছে না'); throw new Error('bot'); }
 var UA = navigator.userAgent || '';
-if (!UA || /bot|crawl|spider|curl|wget|python|headless|phantom|scrapy|httpclient/i.test(UA)) { location.replace(GOOGLE_URL); throw new Error('ua'); }
+if (!UA || /bot|crawl|spider|curl|wget|python|headless|phantom|scrapy|httpclient/i.test(UA)) { blocked('এই ব্রাউজারে অফার দেখানো যাচ্ছে না'); throw new Error('ua'); }
 
-/* one-time token from the landing page — direct gateway hits are blocked */
-var SALT = 'NSPRIME_GW_2026';
-function gwHash(s){ var h = 5381; for (var i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) | 0; } return Math.abs(h).toString(36); }
-var q = new URLSearchParams(location.search);
-var tk = q.get('tk') || '';
-var tkParts = tk.split('.');
-var tkOk = false;
-if (tkParts.length === 4) {
-  var tStart = +tkParts[0], tIssue = +tkParts[1], tRef = tkParts[2], tHash = tkParts[3];
-  var raw = tStart + '.' + tIssue + '.' + tRef;
-  var nowMs = Date.now();
-  tkOk = (gwHash(raw + '.' + SALT) === tHash)      /* token is genuine */
-      && (tIssue - tStart >= 12000)               /* visitor really stayed 12s+ on the landing page */
-      && (nowMs - tIssue <= 5 * 60 * 1000)        /* token not older than 5 minutes */
-      && (tRef === (q.get('ref') || 'direct'));   /* token matches this ref */
-}
-if (!tkOk) { location.replace(GOOGLE_URL); throw new Error('token'); }
 
 /* device fingerprint soft limit (this device, today) */
 function fpHash(){
@@ -106,7 +86,7 @@ try {
   var today = new Date().toISOString().slice(0, 10);
   var fpKey = 'gw_' + fpHash();
   var fpRec = JSON.parse(localStorage.getItem(fpKey) || 'null');
-  if (fpRec && fpRec.d === today && fpRec.c >= FP_LIMIT) { location.replace(GOOGLE_URL); throw new Error('fp-limit'); }
+  if (fpRec && fpRec.d === today && fpRec.c >= FP_LIMIT) { blocked('আজকের সীমা শেষ — আগামীকাল আবার চেষ্টা করুন'); throw new Error('fp-limit'); }
   localStorage.setItem(fpKey, JSON.stringify({ d: today, c: (fpRec && fpRec.d === today ? fpRec.c : 0) + 1 }));
 } catch(e) { if (e && e.message === 'fp-limit') throw e; }
 
@@ -147,7 +127,7 @@ async function run(){
       var refRef = doc(db, 'ref_stats', ref + '_' + dayKey);
       var refSnap = await getDoc(refRef);
       var refCount = refSnap.exists() ? (refSnap.data().count || 0) : 0;
-      if (refCount >= 2000) { finish(GOOGLE_URL); return; }
+      if (refCount >= 2000) { blocked('আজকের সীমা শেষ — আগামীকাল আবার চেষ্টা করুন'); return; }
       await setDoc(refRef, { ref: ref, date: dayKey, count: refCount + 1, lastVisit: serverTimestamp() }, { merge: true });
     } catch(e) {}
 
@@ -168,12 +148,12 @@ async function run(){
         var ipRef = doc(db, 'ip_logs', ip);
         var ipSnap = await getDoc(ipRef);
         var now = Date.now();
-        if (window.__blList && window.__blList.indexOf(ip) !== -1) { finish(GOOGLE_URL); return; }
+        if (window.__blList && window.__blList.indexOf(ip) !== -1) { blocked('এই সংযোগে অফার দেখানো যাচ্ছে না'); return; }
         if (ipSnap.exists()) {
           var d = ipSnap.data();
           var last = d.lastVisit && d.lastVisit.toDate ? d.lastVisit.toDate().getTime() : 0;
           var within = (now - last) < RESET_HOURS * 3600 * 1000;
-          if (within && (d.count || 0) >= CLICK_LIMIT) { finish(GOOGLE_URL); return; }
+          if (within && (d.count || 0) >= CLICK_LIMIT) { blocked('আজকের সীমা শেষ — আগামীকাল আবার চেষ্টা করুন'); return; }
           await setDoc(ipRef, {
             ip: ip, city: ipData.city || '', region: ipData.region || '', country: ipData.country || '',
             org: ipData.org || '', timezone: ipData.timezone || '', date: new Date().toISOString(), ref: ref,
@@ -192,7 +172,7 @@ async function run(){
   finish(dest);
 }
 run();
-/* hard fallback — never trap a real visitor */
+/* fallback: enable voluntary button if checks are slow */
 setTimeout(function(){ finish(DEFAULT_LINKS[Math.floor(Math.random() * DEFAULT_LINKS.length)]); }, 5000);
 </script>
 </body>
