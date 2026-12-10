@@ -243,8 +243,8 @@
 <!-- CONTINUE BAR -->
 <div class="contbar">
   <div class="in">
-    <button id="continueBtn" disabled>🔒 Continue — <span id="contWait">15</span> সেকেন্ড খেলুন…</button>
-    <div id="contNote">গেম খেলতে থাকুন — 15 সেকেন্ড পর Continue খুলবে, 45 সেকেন্ড হলে নিজে নিজেই পরের পেজে যাওয়া হবে</div>
+    <button id="continueBtn" class="ready">স্পন্সরড অফার দেখুন (ঐচ্ছিক)</button>
+    <div id="contNote">যতক্ষণ ইচ্ছা খেলুন — অটো রিডাইরেক্ট হবে না। বাটনে ক্লিক করলে বিজ্ঞাপনদাতার পেজে যাবেন।</div>
   </div>
 </div>
 
@@ -342,26 +342,9 @@
     });
   });
 
-  /* ---------- continue / auto-forward (same flow as the landing page) ---------- */
-  var CONT_AFTER = 15, AUTO_AFTER = 45, elapsed = 0;
+  /* optional sponsored offer: voluntary click only, no auto-forward */
   var contBtn = document.getElementById('continueBtn');
-  var contIv = setInterval(function(){
-    elapsed++;
-    var waitEl = document.getElementById('contWait');
-    if(elapsed < CONT_AFTER){
-      if(waitEl) waitEl.textContent = CONT_AFTER - elapsed;
-    } else if(contBtn.disabled){
-      contBtn.disabled = false; contBtn.classList.add('ready');
-      contBtn.textContent = '✅ Continue — পরের পেজে যান';
-      document.getElementById('contNote').textContent = 'Continue চাপুন — অথবা 45 সেকেন্ড হলে নিজে নিজেই যাওয়া হবে';
-    }
-    if(elapsed >= AUTO_AFTER){
-      clearInterval(contIv);
-      contBtn.textContent = '⏳ পরের পেজে নিয়ে যাওয়া হচ্ছে…';
-      setTimeout(go, 600);
-    }
-  }, 1000);
-  contBtn.addEventListener('click', function(){ if(!contBtn.disabled) go(); });
+  contBtn.addEventListener('click', function(){ go(); });
 
   /* ---------- game registry / routing ---------- */
   var GAME_LIST = [
@@ -1063,7 +1046,6 @@
 <!-- Adsterra scripts (loaded last so the page shows first) -->
 <!-- Adsterra: Native Banner -->
 <script async fetchpriority="high" data-cfasync="false" src="https://bancadeltempoidea.org/21/2bc217cb12ece466342db0d4d92984a7"></script>
-<!-- Adsterra: Social Bar -->
-<script data-cfasync="false" src="https://bancadeltempoidea.org/14/2b1477c6dd4d86abefe7695a7b790152"></script>
+
 </body>
 </html>
